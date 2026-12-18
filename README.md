@@ -6,6 +6,8 @@
 ## English
 **WorldName Studio** is a lightweight, single-file multilingual random name generator that runs directly in your browser. Generate culturally aware names across **86 countries and regions**—with balanced distribution, row locking, initials filtering, and local favorites—without any installation, backend server, or account.
 
+<img width="1612" height="908" alt="image" src="https://github.com/user-attachments/assets/17f12e5f-da48-4582-a217-834eb0151fee" />
+
 ### Features
 * **Global Coverage & Presets:** Covers **86 countries and regions** across 5 continents and 19 subregions, plus **18 cultural and linguistic presets** (e.g., Nordic, Scandinavia, Latin America, MENA, Anglosphere, Francophone, Slavic, Sinosphere).
 * **Culturally Aware Generation:**
