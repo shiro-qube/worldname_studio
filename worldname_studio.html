@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldName Studio — 世界人名ジェネレーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans JP"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Hiragino Sans"', '"Yu Gothic UI"', '"Malgun Gothic"', '"Microsoft YaHei"', '"Noto Sans Arabic"', '"Noto Sans Devanagari"', '"Noto Sans Thai"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    /* Subtle custom scrollbars for desktop studio feel */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.48);
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.42);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in-row {
+      animation: fadeSlideIn 0.18s ease-out both;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 h-14 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4.5 h-4.5 w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 id="app-title" class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white leading-tight truncate">WorldName Studio</h1>
+          <p id="app-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate hidden sm:block">Multilingual Random Name Generator</p>
+        </div>
+      </div>
+
+      <!-- Center Navigation Tabs -->
+      <nav class="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60" aria-label="Main view">
+        <button id="tab-generator" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg>
+          <span data-i18n="tabGenerator">Generator</span>
+        </button>
+        <button id="tab-saved" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span data-i18n="tabSaved">Saved</span>
+          <span id="saved-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 leading-none">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors" title="Toggle theme">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="btn-open-settings" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline" data-i18n="settings">Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto">
+
+    <!-- GENERATOR VIEW -->
+    <div id="view-generator" class="flex flex-col lg:flex-row min-h-[calc(100vh-3.5rem)]">
+      <!-- Left Control Panel -->
+      <aside class="w-full lg:w-[360px] lg:min-w-[360px] lg:max-w-[360px] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14">
+        <!-- Sticky Generate Action & Count -->
+        <div class="p-4 border-b border-slate-200/80 dark:border-slate-800/80 space-y-3 bg-white dark:bg-slate-900">
+          <button id="btn-generate" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span data-i18n="generateBtn">Generate / Regenerate</span>
+            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium bg-indigo-500/50 text-indigo-50 rounded border border-indigo-400/40 ml-1">Ctrl+↵</kbd>
+          </button>
+
+          <!-- Output Count (10-30) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="input-count-num" class="text-xs font-medium text-slate-600 dark:text-slate-300" data-i18n="outputCount">Output Count (10–30)</label>
+              <div class="flex items-center gap-1">
+                <button type="button" data-quick-count="10" class="quick-count-btn px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors">10</button>
+                <button type="button" data-quick-count="20" class="quick-count-btn px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors">20</button>
+                <button type="button" data-quick-count="30" class="quick-count-btn px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors">30</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <input id="input-count-range" type="range" min="10" max="30" step="1" value="10" class="flex-1 accent-indigo-600 cursor-pointer h-1.5 rounded-lg bg-slate-200 dark:bg-slate-700" />
+              <div class="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden shrink-0">
+                <button id="btn-count-dec" type="button" class="px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">−</button>
+                <input id="input-count-num" type="number" min="10" max="30" value="10" class="w-10 text-center text-xs font-semibold bg-transparent focus:outline-none py-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                <button id="btn-count-inc" type="button" class="px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrollable Filters Body -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+          <!-- Gender Filter -->
+          <section class="space-y-2">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="genderLabel">Gender</h2>
+            <div id="gender-selector" class="grid grid-cols-4 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 gap-0.5">
+              <button type="button" data-gender="any" class="gender-btn py-1.5 px-1 rounded-lg text-xs font-medium transition-all" data-i18n="genderAny">Any</button>
+              <button type="button" data-gender="male" class="gender-btn py-1.5 px-1 rounded-lg text-xs font-medium transition-all" data-i18n="genderMale">Male</button>
+              <button type="button" data-gender="female" class="gender-btn py-1.5 px-1 rounded-lg text-xs font-medium transition-all" data-i18n="genderFemale">Female</button>
+              <button type="button" data-gender="neutral" class="gender-btn py-1.5 px-1 rounded-lg text-xs font-medium transition-all" data-i18n="genderNeutral">Neutral</button>
+            </div>
+          </section>
+
+          <!-- Initials Filter -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="initialsLabel">Initials (A–Z)</h2>
+              <button id="btn-clear-initials" type="button" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium hidden" data-i18n="clear">Clear</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-1">
+                <label for="select-given-initial" class="block text-[11px] text-slate-500 dark:text-slate-400" data-i18n="givenInitial">Given Name</label>
+                <select id="select-given-initial" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+              </div>
+              <div class="space-y-1">
+                <label for="select-family-initial" class="block text-[11px] text-slate-500 dark:text-slate-400" data-i18n="familyInitial">Family Name</label>
+                <select id="select-family-initial" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Countries & Regions -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="regionsLabel">Countries & Regions</h2>
+              <span id="selected-countries-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">0 selected</span>
+            </div>
+
+            <!-- Search + Select All/Clear -->
+            <div class="flex items-center gap-1.5">
+              <div class="relative flex-1">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="input-country-search" type="text" placeholder="Search countries..." class="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+              </div>
+              <button id="btn-select-all" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap" data-i18n="all">All</button>
+              <button id="btn-clear-countries" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap" data-i18n="clear">Clear</button>
+            </div>
+
+            <!-- Cross-Border Cultural Presets -->
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider" data-i18n="presetsLabel">Quick Presets</p>
+              <div id="preset-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Geographic Accordion Tree -->
+            <div id="region-tree" class="space-y-1.5 pt-1"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Results Stage -->
+      <section class="flex-1 flex flex-col min-w-0 p-4 lg:p-6 space-y-4">
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-4 py-2.5 shadow-sm">
+          <div id="results-summary" class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300"></div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- View Toggle -->
+            <div class="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 mr-1">
+              <button id="btn-view-table" type="button" class="p-1.5 rounded-md transition-all" title="Table view">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </button>
+              <button id="btn-view-cards" type="button" class="p-1.5 rounded-md transition-all" title="Card view">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </button>
+            </div>
+
+            <button id="btn-lock-all" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="lockAll">Lock All</button>
+            <button id="btn-unlock-all" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="unlockAll">Unlock All</button>
+            <button id="btn-save-locked" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 dark:hover:bg-amber-500/10 dark:hover:border-amber-500/40 dark:hover:text-amber-300 transition-colors" data-i18n="saveLocked">Save Locked</button>
+            <button id="btn-save-all" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 dark:hover:bg-amber-500/10 dark:hover:border-amber-500/40 dark:hover:text-amber-300 transition-colors" data-i18n="saveAll">Save All</button>
+
+            <!-- Copy All Dropdown -->
+            <div class="relative">
+              <button id="btn-copy-menu" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-i18n="copyAll">Copy All</span>
+                <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="copy-dropdown" class="hidden absolute right-0 mt-1.5 w-52 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 z-20 text-xs">
+                <button type="button" data-copy-mode="display" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="copyDisplay">Copy as Displayed</button>
+                <button type="button" data-copy-mode="native" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="copyNative">Names Only (Native)</button>
+                <button type="button" data-copy-mode="csv" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="copyCSV">CSV (with Headers)</button>
+                <button type="button" data-copy-mode="tsv" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="copyTSV">TSV (Excel / Sheets)</button>
+                <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+                <button type="button" data-copy-mode="locked" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-indigo-600 dark:text-indigo-400 font-medium" data-i18n="copyLockedOnly">Copy Locked Only</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning / Info Banners -->
+        <div id="banners-container" class="space-y-2 hidden"></div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="flex-1"></div>
+      </section>
+    </div>
+
+    <!-- SAVED NAMES VIEW -->
+    <div id="view-saved" class="hidden p-4 lg:p-6 max-w-6xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+          <div class="relative flex-1 min-w-[180px] max-w-sm">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="saved-search" type="text" placeholder="Search saved names or notes..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <select id="saved-filter-country" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+          <select id="saved-filter-gender" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-saved-copy-display" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-i18n="copyAll">Copy All</button>
+          <button id="btn-saved-export-csv" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">CSV</button>
+          <button id="btn-saved-export-txt" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">TXT</button>
+          <button id="btn-saved-export-json" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">JSON</button>
+          <button id="btn-saved-clear-prompt" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors" data-i18n="clearAll">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Inline Clear Confirmation -->
+      <div id="saved-clear-confirm" class="hidden rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+        <span class="text-rose-800 dark:text-rose-200 font-medium" data-i18n="confirmClearSaved">Are you sure you want to delete all saved names? This cannot be undone.</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-saved-clear-cancel" type="button" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-medium" data-i18n="cancel">Cancel</button>
+          <button id="btn-saved-clear-confirm" type="button" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold" data-i18n="delete">Delete</button>
+        </div>
+      </div>
+
+      <div id="saved-list-container"></div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="settingsTitle">Settings</h3>
+        <button id="btn-close-settings" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-xs">
+        <!-- Language -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="uiLanguage">Display Language</label>
+            <button id="btn-lang-system" type="button" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium" data-i18n="followSystemLang">Follow System Language</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-set-lang="en" class="lang-option-btn py-2 px-3 rounded-xl border font-medium transition-all">English</button>
+            <button type="button" data-set-lang="ja" class="lang-option-btn py-2 px-3 rounded-xl border font-medium transition-all">日本語 (Japanese)</button>
+          </div>
+          <p id="lang-status-hint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <!-- Theme -->
+        <div class="space-y-2">
+          <label class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="themeLabel">Theme</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-set-theme="system" class="theme-option-btn py-2 px-3 rounded-xl border font-medium transition-all" data-i18n="themeSystem">System</button>
+            <button type="button" data-set-theme="light" class="theme-option-btn py-2 px-3 rounded-xl border font-medium transition-all" data-i18n="themeLight">Light</button>
+            <button type="button" data-set-theme="dark" class="theme-option-btn py-2 px-3 rounded-xl border font-medium transition-all" data-i18n="themeDark">Dark</button>
+          </div>
+        </div>
+
+        <!-- Middle Name Mode -->
+        <div class="space-y-2">
+          <label for="select-middle-mode" class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="middleNameMode">Middle Name Generation</label>
+          <select id="select-middle-mode" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <option value="realistic" data-i18n="middleRealistic">Realistic Low (~18%, culture-aware default)</option>
+            <option value="global" data-i18n="middleGlobal">Global Low (15% everywhere)</option>
+            <option value="custom" data-i18n="middleCustom">Custom Probability</option>
+            <option value="off" data-i18n="middleOff">Off (0%)</option>
+          </select>
+          <div id="middle-custom-wrap" class="hidden pt-1 flex items-center gap-3">
+            <input id="input-middle-rate" type="range" min="0" max="50" step="1" value="18" class="flex-1 accent-indigo-600" />
+            <span id="middle-rate-display" class="font-mono font-semibold w-10 text-right">18%</span>
+          </div>
+        </div>
+
+        <!-- Default Copy Format -->
+        <div class="space-y-2">
+          <label for="select-copy-format" class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="defaultCopyFormat">Default Individual Copy Format</label>
+          <select id="select-copy-format" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <option value="display" data-i18n="copyFormatDisplay">Formatted display (with parenthetical when different)</option>
+            <option value="native" data-i18n="copyFormatNative">Native script only</option>
+            <option value="localized" data-i18n="copyFormatLocalized">Localized reading only</option>
+          </select>
+        </div>
+
+        <!-- Data Management -->
+        <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <label class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="dataManagement">Saved Data Management</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-settings-export-json" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors" data-i18n="exportJSON">Export JSON</button>
+            <label class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer">
+              <span data-i18n="importJSON">Import JSON</span>
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex justify-end">
+        <button id="btn-done-settings" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors" data-i18n="done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. I18N DICTIONARY (English & Japanese)
+       * ========================================================================= */
+      const I18N = {
+        en: {
+          appTitle: 'WorldName Studio',
+          appSubtitle: 'Multilingual Random Name Generator',
+          tabGenerator: 'Generator',
+          tabSaved: 'Saved',
+          settings: 'Settings',
+          settingsTitle: 'Settings',
+          generateBtn: 'Generate / Regenerate',
+          outputCount: 'Output Count (10–30)',
+          genderLabel: 'Gender',
+          genderAny: 'Any',
+          genderMale: 'Male',
+          genderFemale: 'Female',
+          genderNeutral: 'Neutral',
+          initialsLabel: 'Initials (A–Z)',
+          givenInitial: 'Given Name',
+          familyInitial: 'Family Name',
+          anyOption: 'Any',
+          regionsLabel: 'Countries & Regions',
+          searchCountries: 'Search countries...',
+          all: 'All',
+          clear: 'Clear',
+          presetsLabel: 'Quick Presets',
+          selectedCount: (n) => `${n} selected`,
+          lockAll: 'Lock All',
+          unlockAll: 'Unlock All',
+          saveLocked: 'Save Locked',
+          saveAll: 'Save All',
+          copyAll: 'Copy All',
+          copyDisplay: 'Copy as Displayed',
+          copyNative: 'Names Only (Native)',
+          copyCSV: 'CSV (with Headers)',
+          copyTSV: 'TSV (Excel / Sheets)',
+          copyLockedOnly: 'Copy Locked Only',
+          clearAll: 'Clear All',
+          confirmClearSaved: 'Are you sure you want to delete all saved names? This cannot be undone.',
+          cancel: 'Cancel',
+          delete: 'Delete',
+          done: 'Done',
+          uiLanguage: 'Display Language',
+          followSystemLang: 'Follow System Language',
+          langAutoHint: (sys, active) => `System language: ${sys}. Currently following system (${active === 'ja' ? 'Japanese' : 'English'}).`,
+          langManualHint: (active) => `Manually set to ${active === 'ja' ? 'Japanese' : 'English'}.`,
+          themeLabel: 'Theme',
+          themeSystem: 'System',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          middleNameMode: 'Middle Name Generation',
+          middleRealistic: 'Realistic Low (~18%, culture-aware default)',
+          middleGlobal: 'Global Low (15% everywhere)',
+          middleCustom: 'Custom Probability',
+          middleOff: 'Off (0%)',
+          defaultCopyFormat: 'Default Individual Copy Format',
+          copyFormatDisplay: 'Formatted display (with parenthetical when different)',
+          copyFormatNative: 'Native script only',
+          copyFormatLocalized: 'Localized reading only',
+          dataManagement: 'Saved Data Management',
+          exportJSON: 'Export JSON',
+          importJSON: 'Import JSON',
+          colName: 'Name',
+          colCountry: 'Country',
+          colGender: 'Gender',
+          colActions: 'Actions',
+          summaryNames: (n) => `${n} names`,
+          summaryCountries: (n) => n === 1 ? '1 country' : `${n} countries balanced`,
+          summaryLocked: (n) => `Locked: ${n}`,
+          warnDuplicates: (uniq, dup) => `Not enough unique combinations for these filters (${uniq} unique). Added ${dup} balanced duplicate(s) to reach the requested count.`,
+          warnSkippedCountries: (names) => `Skipped countries with no matches for current initials/gender: ${names}.`,
+          warnLockedOverflow: (locked, target) => `You have ${locked} locked rows, which exceeds the target count (${target}). All locked rows were preserved.`,
+          emptyNoCountries: 'Select at least one country or preset on the left to generate names.',
+          emptyNoMatches: 'No names match your current initials, gender, and country filters. Try relaxing an initial or adding more countries.',
+          emptySaved: 'No saved names yet. Star any name in the Generator tab to save it here.',
+          searchSavedPlaceholder: 'Search saved names or notes...',
+          allCountries: 'All Countries',
+          allGenders: 'All Genders',
+          notePlaceholder: 'Add a note / character role...',
+          toastCopied: 'Copied to clipboard',
+          toastCopyEmpty: 'Nothing to copy',
+          toastSaved: 'Added to Saved',
+          toastUnsaved: 'Removed from Saved',
+          toastSavedBatch: (n) => n > 0 ? `Saved ${n} name(s)` : 'Already saved',
+          toastImported: (n) => `Imported ${n} saved name(s)`,
+          toastImportError: 'Invalid JSON file',
+          toastCleared: 'Cleared all saved names',
+          toastRegenerated: (kept, gen) => kept > 0 ? `Regenerated ${gen} (${kept} locked kept)` : `Generated ${gen} names`,
+          lockTooltip: 'Lock / Pin',
+          unlockTooltip: 'Unlock',
+          saveTooltip: 'Save',
+          unsaveTooltip: 'Remove from Saved',
+          copyTooltip: 'Copy',
+          removeTooltip: 'Delete'
+        },
+        ja: {
+          appTitle: '世界人名ジェネレーター',
+          appSubtitle: 'WorldName Studio — 多言語人名ランダム生成ツール',
+          tabGenerator: '生成結果',
+          tabSaved: '保存済み',
+          settings: '設定',
+          settingsTitle: '設定',
+          generateBtn: '生成 / 再生成',
+          outputCount: '出力数 (10〜30)',
+          genderLabel: '性別',
+          genderAny: '指定なし',
+          genderMale: '男性',
+          genderFemale: '女性',
+          genderNeutral: '中性的',
+          initialsLabel: 'イニシャル指定 (A〜Z)',
+          givenInitial: '名（Given）',
+          familyInitial: '姓（Family）',
+          anyOption: '指定なし',
+          regionsLabel: '国・地域 / 広域エリア',
+          searchCountries: '国名で検索...',
+          all: '全選択',
+          clear: '解除',
+          presetsLabel: '広域・言語圏プリセット',
+          selectedCount: (n) => `${n}か国選択中`,
+          lockAll: '全ロック',
+          unlockAll: '全ロック解除',
+          saveLocked: 'ロック中を保存',
+          saveAll: '全件保存',
+          copyAll: '一括コピー',
+          copyDisplay: '表示形式のままコピー',
+          copyNative: '原語表記のみコピー',
+          copyCSV: 'CSV (見出し付き)',
+          copyTSV: 'TSV (Excel / スプレッドシート)',
+          copyLockedOnly: 'ロック中のみコピー',
+          clearAll: 'すべて削除',
+          confirmClearSaved: '保存済みの名前をすべて削除しますか？この操作は取り消せません。',
+          cancel: 'キャンセル',
+          delete: '削除',
+          done: '完了',
+          uiLanguage: '表示言語',
+          followSystemLang: 'システム言語に戻す',
+          langAutoHint: (sys, active) => `システム言語: ${sys}（自動適用中: ${active === 'ja' ? '日本語' : '英語'}）`,
+          langManualHint: (active) => `手動設定中: ${active === 'ja' ? '日本語' : '英語'}`,
+          themeLabel: 'テーマ',
+          themeSystem: 'システム',
+          themeLight: 'ライト',
+          themeDark: 'ダーク',
+          middleNameMode: 'ミドルネーム生成',
+          middleRealistic: '現実的な低確率（約18%・文化圏考慮・初期値）',
+          middleGlobal: '全地域で低確率（15%）',
+          middleCustom: 'カスタム確率',
+          middleOff: 'オフ（0%）',
+          defaultCopyFormat: '個別コピーのデフォルト形式',
+          copyFormatDisplay: '表示形式（原語＋併記）',
+          copyFormatNative: '原語表記のみ',
+          copyFormatLocalized: '設定言語の読みのみ',
+          dataManagement: '保存データの管理',
+          exportJSON: 'JSON書き出し',
+          importJSON: 'JSON読み込み',
+          colName: '名前',
+          colCountry: '国・地域',
+          colGender: '性別',
+          colActions: '操作',
+          summaryNames: (n) => `${n}件`,
+          summaryCountries: (n) => n === 1 ? '1か国' : `${n}か国（均等排出）`,
+          summaryLocked: (n) => `ロック: ${n}`,
+          warnDuplicates: (uniq, dup) => `※ 指定条件で作成できるユニークな組み合わせが不足しているため（${uniq}件）、極力重複を避けつつ${dup}件を補完して出力しました。`,
+          warnSkippedCountries: (names) => `※ 現在のイニシャル・性別条件に一致しなかった国はスキップされました: ${names}`,
+          warnLockedOverflow: (locked, target) => `※ ロック中の行（${locked}件）が出力数（${target}件）を超えているため、すべてのロック行を保持しています。`,
+          emptyNoCountries: '左のパネルから国・地域またはプリセットを1つ以上選択してください。',
+          emptyNoMatches: '現在のイニシャル・性別・国の条件に一致する名前がありません。条件を緩めて再試行してください。',
+          emptySaved: '保存済みの名前はまだありません。生成結果の星ボタンから保存できます。',
+          searchSavedPlaceholder: '名前やメモで検索...',
+          allCountries: 'すべての国',
+          allGenders: 'すべての性別',
+          notePlaceholder: 'メモ・役柄・作品名など...',
+          toastCopied: 'クリップボードにコピーしました',
+          toastCopyEmpty: 'コピー対象がありません',
+          toastSaved: '保存済みに追加しました',
+          toastUnsaved: '保存済みから削除しました',
+          toastSavedBatch: (n) => n > 0 ? `${n}件を保存しました` : 'すべて保存済みです',
+          toastImported: (n) => `${n}件のデータを読み込みました`,
+          toastImportError: 'JSONファイルの形式が正しくありません',
+          toastCleared: '保存済みデータをすべて削除しました',
+          toastRegenerated: (kept, gen) => kept > 0 ? `${gen}件を再生成しました（ロック${kept}件維持）` : `${gen}件を生成しました`,
+          lockTooltip: 'ロック / ピン留め',
+          unlockTooltip: 'ロック解除',
+          saveTooltip: '保存',
+          unsaveTooltip: '保存解除',
+          copyTooltip: 'コピー',
+          removeTooltip: '削除'
+        }
+      };
+
+      const CONTINENTS = {
+        asia: { en: 'Asia', ja: 'アジア' },
+        europe: { en: 'Europe', ja: 'ヨーロッパ' },
+        americas: { en: 'Americas', ja: 'アメリカ大陸' },
+        africa: { en: 'Africa', ja: 'アフリカ' },
+        oceania: { en: 'Oceania', ja: 'オセアニア' }
+      };
+
+      const SUBREGIONS = {
+        'east-asia': { continent: 'asia', en: 'East Asia', ja: '東アジア' },
+        'southeast-asia': { continent: 'asia', en: 'Southeast Asia', ja: '東南アジア' },
+        'south-asia': { continent: 'asia', en: 'South Asia', ja: '南アジア' },
+        'central-asia': { continent: 'asia', en: 'Central Asia', ja: '中央アジア' },
+        'middle-east': { continent: 'asia', en: 'Middle East & West Asia', ja: '中東・西アジア' },
+        'nordic': { continent: 'europe', en: 'Nordic', ja: '北欧' },
+        'baltic': { continent: 'europe', en: 'Baltic States', ja: 'バルト三国' },
+        'western-europe': { continent: 'europe', en: 'Western Europe', ja: '西ヨーロッパ' },
+        'southern-europe': { continent: 'europe', en: 'Southern Europe', ja: '南ヨーロッパ' },
+        'eastern-europe': { continent: 'europe', en: 'Eastern Europe', ja: '東ヨーロッパ' },
+        'balkans': { continent: 'europe', en: 'Balkans', ja: 'バルカン半島' },
+        'north-america': { continent: 'americas', en: 'North America', ja: '北アメリカ' },
+        'central-caribbean': { continent: 'americas', en: 'Central America & Caribbean', ja: '中央アメリカ・カリブ海' },
+        'south-america': { continent: 'americas', en: 'South America', ja: '南アメリカ' },
+        'north-africa': { continent: 'africa', en: 'North Africa', ja: '北アフリカ' },
+        'west-africa': { continent: 'africa', en: 'West Africa', ja: '西アフリカ' },
+        'east-africa': { continent: 'africa', en: 'East Africa', ja: '東アフリカ' },
+        'southern-africa': { continent: 'africa', en: 'Southern & Central Africa', ja: '中部・南部アフリカ' },
+        'oceania': { continent: 'oceania', en: 'Oceania', ja: 'オセアニア' }
+      };
+
+      /* =========================================================================
+       * 2. NAME ENTRY HELPERS
+       * ========================================================================= */
+      // Helper for Latin-script names where en === native (guarantees clean omission in EN UI)
+      const L = (native, ja) => ({ native, en: native, ja });
+      // Helper for non-Latin scripts where en !== native
+      const N = (native, en, ja) => ({ native, en, ja });
+      // Gendered surname entry
+      const G = (male, female, neutral) => ({ male, female, neutral: neutral || male });
+
+      /* =========================================================================
+       * 3. SHARED CULTURAL POOLS (keeps data compact, rich, and bug-free)
+       * ========================================================================= */
+      const POOL_ANGLO = {
+        m: [L('James','ジェームズ'),L('Oliver','オリバー'),L('Liam','リアム'),L('Noah','ノア'),L('William','ウィリアム'),L('Henry','ヘンリー'),L('Arthur','アーサー'),L('George','ジョージ'),L('Benjamin','ベンジャミン'),L('Lucas','ルーカス'),L('Ethan','イーサン'),L('Daniel','ダニエル'),L('Samuel','サミュエル'),L('Edward','エドワード'),L('Alexander','アレクサンダー'),L('Sebastian','セバスチャン')],
+        f: [L('Olivia','オリヴィア'),L('Emma','エマ'),L('Charlotte','シャーロット'),L('Amelia','アメリア'),L('Sophia','ソフィア'),L('Isabella','イザベラ'),L('Eleanor','エレノア'),L('Hannah','ハンナ'),L('Grace','グレース'),L('Chloe','クロエ'),L('Alice','アリス'),L('Emily','エミリー'),L('Evelyn','エヴリン'),L('Lily','リリー'),L('Victoria','ヴィクトリア'),L('Clara','クララ')],
+        n: [L('Alex','アレックス'),L('Jordan','ジョーダン'),L('Taylor','テイラー'),L('Morgan','モーガン'),L('Robin','ロビン'),L('Sam','サム'),L('Rowan','ローワン'),L('Quinn','クイン'),L('Casey','ケイシー'),L('Jamie','ジェイミー')],
+        s: [L('Smith','スミス'),L('Brown','ブラウン'),L('Wilson','ウィルソン'),L('Taylor','テイラー'),L('Davies','デイヴィス'),L('Evans','エヴァンズ'),L('Clark','クラーク'),L('Wright','ライト'),L('Walker','ウォーカー'),L('Hall','ホール'),L('Turner','ターナー'),L('Parker','パーカー'),L('Collins','コリンズ'),L('Stewart','スチュアート'),L('Morris','モリス'),L('Bennett','ベネット')]
+      };
+
+      const POOL_SPANISH = {
+        m: [L('Mateo','マテオ'),L('Santiago','サンティアゴ'),L('Alejandro','アレハンドロ'),L('Diego','ディエゴ'),L('Gabriel','ガブリエル'),L('Daniel','ダニエル'),L('Carlos','カルロス'),L('Javier','ハビエル'),L('Miguel','ミゲル'),L('Lucas','ルーカス'),L('Pablo','パブロ'),L('Hugo','ウーゴ'),L('Adrián','アドリアン'),L('Martín','マルティン')],
+        f: [L('Sofía','ソフィア'),L('Valentina','ヴァレンティナ'),L('Camila','カミラ'),L('Lucía','ルシア'),L('Martina','マルティナ'),L('Elena','エレナ'),L('Isabella','イザベラ'),L('Paula','パウラ'),L('Valeria','ヴァレリア'),L('Carmen','カルメン'),L('Alba','アルバ'),L('Laura','ラウラ'),L('Daniela','ダニエラ'),L('Clara','クララ')],
+        n: [L('Ariel','アリエル'),L('Alex','アレックス'),L('Cruz','クルス'),L('Andrea','アンドレア'),L('Gael','ガエル'),L('Reyes','レイエス'),L('Cris','クリス')],
+        s: [L('García','ガルシア'),L('Rodríguez','ロドリゲス'),L('Martínez','マルティネス'),L('López','ロペス'),L('González','ゴンサレス'),L('Hernández','エルナンデス'),L('Pérez','ペレス'),L('Sánchez','サンチェス'),L('Ramírez','ラミレス'),L('Torres','トレス'),L('Flores','フローレス'),L('Díaz','ディアス'),L('Vargas','バルガス'),L('Castro','カストロ'),L('Morales','モラレス'),L('Ortega','オルテガ')]
+      };
+
+      const POOL_ARAB = {
+        m: [N('محمد','Muhammad','ムハンマド'),N('أحمد','Ahmad','アフマド'),N('علي','Ali','アリ'),N('عمر','Omar','オマル'),N('يوسف','Youssef','ユースフ'),N('خالد','Khaled','ハーリド'),N('كريم','Karim','カリーム'),N('طارق','Tariq','ターリク'),N('سليم','Salim','サリーム'),N('فيصل','Faisal','ファイサル'),N('راشد','Rashid','ラーシド'),N('زياد','Ziad','ジヤード')],
+        f: [N('فاطمة','Fatima','ファーティマ'),N('مريم','Maryam','マルヤム'),N('نور','Noor','ヌール'),N('ليلى','Layla','ライラ'),N('سارة','Sara','サラ'),N('أميرة','Amira','アミーラ'),N('ياسمين','Yasmin','ヤスミン'),N('ريم','Reem','リーム'),N('هدى','Huda','フダ'),N('دينا','Dina','ディナ'),N('رنا','Rana','ラナ'),N('سلمى','Salma','サルマ')],
+        n: [N('نور','Nour','ヌール'),N('إيمان','Iman','イマーン'),N('سلام','Salam','サラーム'),N('أمجد','Amjad','アムジャド'),N('رضا','Rida','リダー'),N('جود','Joud','ジュード')],
+        s: [N('المنصور','Al-Mansour','アル・マンスール'),N('حسن','Hassan','ハッサン'),N('إبراهيم','Ibrahim','イブラーヒーム'),N('خليل','Khalil','ハリール'),N('ناصر','Nasser','ナセル'),N('سعيد','Said','サイード'),N('فرحات','Farhat','ファルハト'),N('حداد','Haddad','ハッダード'),N('سلمان','Salman','サルマーン'),N('موسى','Mousa','ムーサ'),N('صالح','Saleh','サーレハ'),N('عوض','Awad','アワド')]
+      };
+
+      const POOL_PORTUGUESE = {
+        m: [L('João','ジョアン'),L('Pedro','ペドロ'),L('Lucas','ルーカス'),L('Gabriel','ガブリエル'),L('Mateus','マテウス'),L('Rafael','ラファエル'),L('Miguel','ミゲル'),L('Arthur','アルトゥール'),L('Tiago','チアゴ'),L('Bernardo','ベルナルド'),L('Bruno','ブルーノ'),L('Henrique','エンリケ')],
+        f: [L('Maria','マリア'),L('Ana','アナ'),L('Beatriz','ベアトリス'),L('Sofia','ソフィア'),L('Inês','イネス'),L('Mariana','マリアナ'),L('Helena','エレナ'),L('Alice','アリス'),L('Júlia','ジュリア'),L('Camila','カミラ'),L('Lara','ララ'),L('Carolina','カロリーナ')],
+        n: [L('Ariel','アリエル'),L('Cris','クリス'),L('Alex','アレックス'),L('Luís','ルイス'),L('Darcy','ダルシー'),L('Mica','ミカ')],
+        s: [L('Silva','シルヴァ'),L('Santos','サントス'),L('Oliveira','オリヴェイラ'),L('Souza','ソウザ'),L('Pereira','ペレイラ'),L('Costa','コスタ'),L('Rodrigues','ロドリゲス'),L('Almeida','アルメイダ'),L('Nascimento','ナシメント'),L('Lima','リマ'),L('Ferreira','フェレイラ'),L('Gomes','ゴメス'),L('Martins','マルティンス'),L('Ribeiro','リベイロ')]
+      };
+
+      /* =========================================================================
+       * 4. COUNTRIES & REGIONS DATASET (All World Regions Covered)
+       * ========================================================================= */
+      const COUNTRIES = [
+        // --- EAST ASIA ---
+        {
+          code: 'jp', flag: '🇯🇵', name: { en: 'Japan', ja: '日本' }, subregion: 'east-asia', order: 'family-first', middleNameRate: 0.0, isJapanese: true,
+          m: [N('陽翔','Haruto','はると'),N('蓮','Ren','れん'),N('湊','Minato','みなと'),N('蒼','Aoi','あおい'),N('悠真','Yuma','ゆうま'),N('大翔','Hiroto','ひろと'),N('樹','Itsuki','いつき'),N('大和','Yamato','やまと'),N('健太','Kenta','けんた'),N('翔太','Shota','しょうた'),N('拓海','Takumi','たくみ'),N('直樹','Naoki','なおき'),N('隆司','Takashi','たかし'),N('誠','Makoto','まこと'),N('颯太','Sota','そうた'),N('陸','Riku','りく')],
+          f: [N('陽菜','Hina','ひな'),N('結衣','Yui','ゆい'),N('凛','Rin','りん'),N('葵','Aoi','あおい'),N('芽依','Mei','めい'),N('咲良','Sakura','さくら'),N('美咲','Misaki','みさき'),N('彩花','Ayaka','あやか'),N('真央','Mao','まお'),N('遥','Haruka','はるか'),N('優子','Yuko','ゆうこ'),N('奈々','Nana','なな'),N('千尋','Chihiro','ちひろ'),N('詩織','Shiori','しおり'),N('紬','Tsumugi','つむぎ'),N('美月','Mitsuki','みつき')],
+          n: [N('葵','Aoi','あおい'),N('光','Hikaru','ひかる'),N('薫','Kaoru','かおる'),N('晶','Akira','あきら'),N('翼','Tsubasa','つばさ'),N('凪','Nagi','なぎ'),N('律','Ritsu','りつ'),N('空','Sora','そら'),N('千秋','Chiaki','ちあき')],
+          s: [N('佐藤','Sato','さとう'),N('鈴木','Suzuki','すずき'),N('高橋','Takahashi','たかはし'),N('田中','Tanaka','たなか'),N('伊藤','Ito','いとう'),N('渡辺','Watanabe','わたなべ'),N('山本','Yamamoto','やまもと'),N('中村','Nakamura','なかむら'),N('小林','Kobayashi','こばやし'),N('加藤','Kato','かとう'),N('吉田','Yoshida','よしだ'),N('山田','Yamada','やまだ'),N('佐々木','Sasaki','ささき'),N('山口','Yamaguchi','やまぐち'),N('松本','Matsumoto','まつもと'),N('井上','Inoue','いのうえ'),N('木村','Kimura','きむら'),N('林','Hayashi','はやし'),N('斎藤','Saito','さいとう'),N('清水','Shimizu','しみず')]
+        },
+        {
+          code: 'cn', flag: '🇨🇳', name: { en: 'China', ja: '中国' }, subregion: 'east-asia', order: 'family-first', middleNameRate: 0.0,
+          m: [N('伟','Wei','ウェイ'),N('浩宇','Haoyu','ハオユー'),N('子轩','Zixuan','ズーシュアン'),N('宇轩','Yuxuan','ユーシュアン'),N('明','Ming','ミン'),N('强','Qiang','チャン'),N('杰','Jie','ジエ'),N('磊','Lei','レイ'),N('涛','Tao','タオ'),N('俊','Jun','ジュン'),N('凯','Kai','カイ'),N('博','Bo','ボー'),N('宸','Chen','チェン'),N('鹏','Peng','ポン')],
+          f: [N('芳','Fang','ファン'),N('静','Jing','ジン'),N('敏','Min','ミン'),N('丽','Li','リー'),N('怡然','Yiran','イーラン'),N('诗涵','Shihan','シーハン'),N('欣怡','Xinyi','シンイー'),N('梦琪','Mengqi','モンチー'),N('娜','Na','ナ'),N('婷','Ting','ティン'),N('悦','Yue','ユエ'),N('颖','Ying','イン'),N('雪','Xue','シュエ'),N('茜','Qian','チエン')],
+          n: [N('安','An','アン'),N('晨','Chen','チェン'),N('林','Lin','リン'),N('青','Qing','チン'),N('阳','Yang','ヤン'),N('然','Ran','ラン'),N('宁','Ning','ニン')],
+          s: [N('王','Wang','ワン'),N('李','Li','リー'),N('张','Zhang','チャン'),N('刘','Liu','リウ'),N('陈','Chen','チェン'),N('杨','Yang','ヤン'),N('黄','Huang','ホアン'),N('赵','Zhao','チャオ'),N('吴','Wu','ウー'),N('周','Zhou','チョウ'),N('徐','Xu','シュー'),N('孙','Sun','スン'),N('马','Ma','マー'),N('朱','Zhu','チュー'),N('胡','Hu','フー'),N('郭','Guo','クオ'),N('何','He','ホー'),N('林','Lin','リン')]
+        },
+        {
+          code: 'tw', flag: '🇹🇼', name: { en: 'Taiwan', ja: '台湾' }, subregion: 'east-asia', order: 'family-first', middleNameRate: 0.0,
+          m: [N('冠宇','Kuan-Yu','クアンユー'),N('承恩','Cheng-En','チェンエン'),N('家豪','Chia-Hao','ジャーハオ'),N('俊傑','Chun-Chieh','ジュンジエ'),N('志明','Chih-Ming','ジーミン'),N('柏翰','Po-Han','ボーハン'),N('宥廷','Yu-Ting','ヨウティン'),N('宇翔','Yu-Hsiang','ユーシャン'),N('哲瑋','Che-Wei','ジャーウェイ'),N('彥廷','Yen-Ting','イエンティン')],
+          f: [N('雅婷','Ya-Ting','ヤーティン'),N('怡君','I-Chun','イージュン'),N('詠晴','Yung-Ching','ヨンチン'),N('品妍','Pin-Yen','ピンイエン'),N('佳穎','Chia-Ying','ジャーイン'),N('思穎','Szu-Ying','スーイン'),N('詩涵','Shih-Han','シーハン'),N('欣儀','Hsin-Yi','シンイー'),N('宥蓁','Yu-Chen','ヨウジェン'),N('郁婷','Yu-Ting','ユーティン')],
+          n: [N('品安','Pin-An','ピンアン'),N('家安','Chia-An','ジャーアン'),N('雨晴','Yu-Ching','ユーチン'),N('晨希','Chen-Hsi','チェンシー'),N('予安','Yu-An','ユーアン')],
+          s: [N('陳','Chen','チェン'),N('林','Lin','リン'),N('黃','Huang','ホアン'),N('張','Chang','チャン'),N('李','Lee','リー'),N('王','Wang','ワン'),N('吳','Wu','ウー'),N('劉','Liu','リウ'),N('蔡','Tsai','ツァイ'),N('楊','Yang','ヤン'),N('許','Hsu','シュー'),N('鄭','Cheng','チェン'),N('謝','Hsieh','シエ'),N('郭','Kuo','クオ'),N('洪','Hung','ホン')]
+        },
+        {
+          code: 'hk', flag: '🇭🇰', name: { en: 'Hong Kong', ja: '香港' }, subregion: 'east-asia', order: 'family-first', middleNameRate: 0.0,
+          m: [N('嘉豪','Ka-Ho','カーホー'),N('俊傑','Chun-Kit','チュンキット'),N('志豪','Chi-Ho','チーホー'),N('梓軒','Tsz-Hin','ツーヒン'),N('浩然','Ho-Yin','ホーイン'),N('凱文','Kevin','ケヴィン'),N('啟文','Kai-Man','カイマン'),N('天佑','Tin-Yau','ティンヤウ'),N('樂謙','Lok-Him','ロクヒム'),N('瑋倫','Wai-Lun','ワイラン')],
+          f: [N('嘉敏','Ka-Man','カーマン'),N('詩雅','Sze-Nga','シーガー'),N('梓晴','Tsz-Ching','ツーチン'),N('凱婷','Hoi-Ting','ホイティン'),N('穎欣','Wing-Yan','ウィンヤン'),N('美玲','Mei-Ling','メイリン'),N('心怡','Sum-Yee','サムイー'),N('曉彤','Hiu-Tung','ヒウトン'),N('欣儀','Yan-Yi','ヤンイー'),N('樂瑤','Lok-Yiu','ロクヨウ')],
+          n: [N('梓晴','Tsz-Ching','ツーチン'),N('樂安','Lok-On','ロクオン'),N('嘉希','Ka-Hei','カーヘイ'),N('海嵐','Hoi-Lam','ホイラム')],
+          s: [N('陳','Chan','チャン'),N('李','Lee','リー'),N('黃','Wong','ウォン'),N('張','Cheung','チョン'),N('林','Lam','ラム'),N('吳','Ng','ン'),N('梁','Leung','リョン'),N('鄭','Cheng','チェン'),N('何','Ho','ホー'),N('郭','Kwok','クォック'),N('葉','Ip','イップ'),N('劉','Lau','ラウ'),N('周','Chow','チャウ'),N('蔡','Choi','チョイ')]
+        },
+        {
+          code: 'kr', flag: '🇰🇷', name: { en: 'South Korea', ja: '韓国' }, subregion: 'east-asia', order: 'family-first', middleNameRate: 0.0,
+          m: [N('민준','Min-jun','ミンジュン'),N('서준','Seo-jun','ソジュン'),N('도윤','Do-yun','ドユン'),N('예준','Ye-jun','イェジュン'),N('시우','Si-u','シウ'),N('주원','Ju-won','ジュウォン'),N('하준','Ha-jun','ハジュン'),N('지훈','Ji-hoon','ジフン'),N('현우','Hyun-woo','ヒョヌ'),N('태양','Tae-yang','テヤン'),N('준서','Jun-seo','ジュンソ'),N('성민','Sung-min','ソンミン'),N('동현','Dong-hyun','ドンヒョン'),N('우진','Woo-jin','ウジン')],
+          f: [N('서연','Seo-yeon','ソヨン'),N('서윤','Seo-yun','ソユン'),N('지우','Ji-woo','ジウ'),N('지민','Ji-min','ジミン'),N('하은','Ha-eun','ハウン'),N('수아','Su-a','スア'),N('민서','Min-seo','ミンソ'),N('예은','Ye-eun','イェウン'),N('유진','Yu-jin','ユジン'),N('하린','Ha-rin','ハリン'),N('지아','Ji-a','ジア'),N('수빈','Su-bin','スビン'),N('다은','Da-eun','ダウン'),N('채원','Chae-won','チェウォン')],
+          n: [N('지우','Ji-woo','ジウ'),N('하늘','Ha-neul','ハヌル'),N('현','Hyun','ヒョン'),N('윤','Yoon','ユン'),N('재인','Jae-in','ジェイン'),N('시현','Si-hyun','シヒョン'),N('지민','Ji-min','ジミン')],
+          s: [N('김','Kim','キム'),N('이','Lee','イ'),N('박','Park','パク'),N('최','Choi','チェ'),N('정','Jung','チョン'),N('강','Kang','カン'),N('조','Cho','チョ'),N('윤','Yoon','ユン'),N('장','Jang','チャン'),N('임','Lim','イム'),N('한','Han','ハン'),N('오','Oh','オ'),N('서','Seo','ソ'),N('신','Shin','シン'),N('권','Kwon','クォン'),N('황','Hwang','ファン'),N('안','Ahn','アン'),N('송','Song','ソン')]
+        },
+        {
+          code: 'mn', flag: '🇲🇳', name: { en: 'Mongolia', ja: 'モンゴル' }, subregion: 'east-asia', order: 'given-first', middleNameRate: 0.0,
+          m: [N('Бат','Bat','バト'),N('Болд','Bold','ボルド'),N('Ганбат','Ganbat','ガンバト'),N('Тэмүүлэн','Temuulen','テムーレン'),N('Энхжин','Enkhjin','エンフジン'),N('Ананд','Anand','アナンド'),N('Билгүүн','Bilguun','ビルグーン'),N('Мөнх','Munkh','ムンフ')],
+          f: [N('Саран','Saran','サラン'),N('Оюун','Oyun','オユン'),N('Ану','Anu','アヌ'),N('Номин','Nomin','ノミン'),N('Энхтуяа','Enkhtuya','エンフトヤ'),N('Мишээл','Misheel','ミシェール'),N('Болормаа','Bolormaa','ボロルマー')],
+          n: [N('Эрдэнэ','Erdene','エルデネ'),N('Наран','Naran','ナラン'),N('Баяр','Bayar','バヤル'),N('Энх','Enkh','エンフ')],
+          s: [N('Батбаяр','Batbayar','バトバヤル'),N('Дорж','Dorj','ドルジ'),N('Сүхбаатар','Sukhbaatar','スフバートル'),N('Цэрэн','Tseren','ツェレン'),N('Ганболд','Ganbold','ガンボルド'),N('Очир','Ochir','オチル'),N('Дамдин','Damdin','ダムディン'),N('Пүрэв','Purev','プレヴ'),N('Төмөр','Tumur','トゥムル')]
+        },
+
+        // --- SOUTHEAST ASIA ---
+        {
+          code: 'vn', flag: '🇻🇳', name: { en: 'Vietnam', ja: 'ベトナム' }, subregion: 'southeast-asia', order: 'family-first', middleNameRate: 0.25,
+          m: [L('Minh','ミン'),L('Anh','アイン'),L('Huy','フイ'),L('Đức','ドゥック'),L('Hoàng','ホアン'),L('Tuấn','トゥアン'),L('Nam','ナム'),L('Khải','カイ'),L('Quân','クアン'),L('Bảo','バオ'),L('Dũng','ズン'),L('Long','ロン')],
+          f: [L('Linh','リン'),L('Trang','チャン'),L('Hương','フオン'),L('Ngọc','ゴック'),L('Thảo','タオ'),L('Lan','ラン'),L('Vy','ヴィ'),L('Mai','マイ'),L('Hà','ハー'),L('Chi','チ'),L('Nhung','ニュン'),L('Yến','イェン')],
+          n: [L('Anh','アイン'),L('An','アン'),L('Bình','ビン'),L('Minh','ミン'),L('Thanh','タイン'),L('Khánh','カイン')],
+          s: [L('Nguyễn','グエン'),L('Trần','チャン'),L('Lê','レー'),L('Phạm','ファム'),L('Hoàng','ホアン'),L('Huỳnh','フイン'),L('Phan','ファン'),L('Vũ','ヴー'),L('Đặng','ダン'),L('Bùi','ブイ'),L('Đỗ','ドー'),L('Hồ','ホー'),L('Ngô','ゴー'),L('Dương','ズオン')]
+        },
+        {
+          code: 'th', flag: '🇹🇭', name: { en: 'Thailand', ja: 'タイ' }, subregion: 'southeast-asia', order: 'given-first', middleNameRate: 0.0,
+          m: [N('สมชาย','Somchai','ソムチャイ'),N('ณัฐพล','Nattapon','ナッタポン'),N('ธนากร','Thanakorn','タナコーン'),N('กิตติ','Kitti','キッティ'),N('ปรีชา','Preecha','プリーチャ'),N('วิชัย','Wichai','ウィチャイ'),N('อรรถพล','Attapon','アッタポン'),N('พีรพล','Peerapon','ピーラポン')],
+          f: [N('สมหญิง','Somying','ソムイン'),N('กานต์พิชชา','Karnpitcha','カーンピッチャー'),N('พิมพ์','Pim','ピム'),N('อรอนงค์','Oranong','オラノン'),N('สุดา','Suda','スダー'),N('ณัฐธิดา','Nattida','ナッティダー'),N('ปวีณา','Paveena','パウィーナー'),N('มาลี','Malee','マリー')],
+          n: [N('ฟ้า','Fah','ファー'),N('นนท์','Non','ノン'),N('มิน','Min','ミン'),N('เจม','Jem','ジェム')],
+          s: [N('สุขสันต์','Suksan','スックサン'),N('วงศ์สุวรรณ','Wongsuwan','ウォンスワン'),N('เจริญสุข','Charoensuk','チャルーンスク'),N('บุญมา','Boonma','ブンマー'),N('ศรีสุวรรณ','Srisuwan','スリースワン'),N('พงษ์ไพบูลย์','Pongpaiboon','ポンパイブーン'),N('ทองดี','Thongdee','トーンディー'),N('วัฒนา','Wattana','ワッタナー')]
+        },
+        {
+          code: 'id', flag: '🇮🇩', name: { en: 'Indonesia', ja: 'インドネシア' }, subregion: 'southeast-asia', order: 'given-first', middleNameRate: 0.12,
+          m: [L('Budi','ブディ'),L('Agus','アグス'),L('Rizky','リズキ'),L('Dimas','ディマス'),L('Aditya','アディティア'),L('Arif','アリフ'),L('Reza','レザ'),L('Fajar','ファジャル'),L('Bagus','バグス'),L('Wahyu','ワヒュ')],
+          f: [L('Siti','シティ'),L('Dewi','デウィ'),L('Putri','プトリ'),L('Ayu','アユ'),L('Rina','リナ'),L('Nadia','ナディア'),L('Fitri','フィトリ'),L('Intan','インタン'),L('Wulan','ウラン'),L('Ratna','ラトナ')],
+          n: [L('Cahya','チャヒャ'),L('Dwi','ドウィ'),L('Eka','エカ'),L('Indra','インドラ'),L('Surya','スリヤ')],
+          s: [L('Santoso','サントソ'),L('Wijaya','ウィジャヤ'),L('Pratama','プラタマ'),L('Saputra','サプトラ'),L('Setiawan','セティアワン'),L('Hidayat','ヒダヤット'),L('Nugroho','ヌグロホ'),L('Kusuma','クスマ'),L('Wibowo','ウィボウォ'),L('Siregar','シレガル'),L('Gunawan','グナワン'),L('Ramadhan','ラマダン')]
+        },
+        {
+          code: 'ph', flag: '🇵🇭', name: { en: 'Philippines', ja: 'フィリピン' }, subregion: 'southeast-asia', order: 'given-first', middleNameRate: 0.28,
+          m: [L('Gabriel','ガブリエル'),L('Mateo','マテオ'),L('Rafael','ラファエル'),L('Miguel','ミゲル'),L('Daniel','ダニエル'),L('Mark','マーク'),L('Christian','クリスチャン'),L('Joshua','ジョシュア'),L('Lorenzo','ロレンゾ'),L('Marco','マルコ')],
+          f: [L('Maria','マリア'),L('Sofia','ソフィア'),L('Isabella','イザベラ'),L('Andrea','アンドレア'),L('Angelica','アンジェリカ'),L('Bianca','ビアンカ'),L('Camille','カミーユ'),L('Clarissa','クラリッサ'),L('Gabriela','ガブリエラ'),L('Nicole','ニコール')],
+          n: [L('Alex','アレックス'),L('Angel','エンジェル'),L('Jordan','ジョーダン'),L('Sam','サム'),L('Sky','スカイ')],
+          s: [L('Santos','サントス'),L('Reyes','レイエス'),L('Cruz','クルス'),L('Bautista','バウティスタ'),L('Ocampo','オカンポ'),L('Garcia','ガルシア'),L('Mendoza','メンドーサ'),L('Torres','トレス'),L('Villanueva','ビヤヌエバ'),L('Ramos','ラモス'),L('Aquino','アキノ'),L('Castillo','カスティーヨ')]
+        },
+        {
+          code: 'my', flag: '🇲🇾', name: { en: 'Malaysia', ja: 'マレーシア' }, subregion: 'southeast-asia', order: 'given-first', middleNameRate: 0.1,
+          m: [L('Aiman','アイマン'),L('Amir','アミール'),L('Hakim','ハキム'),L('Farid','ファリド'),L('Wei Ming','ウェイミン'),L('Arjun','アルジュン'),L('Zainal','ザイナル'),L('Danish','ダニシュ')],
+          f: [L('Aisyah','アイシャ'),L('Nurul','ヌルル'),L('Siti','シティ'),L('Farah','ファラー'),L('Hana','ハナ'),L('Mei Ling','メイリン'),L('Priya','プリヤ'),L('Nadia','ナディア')],
+          n: [L('Iman','イマン'),L('Ray','レイ'),L('Kiran','キラン'),L('Syaza','シャザ')],
+          s: [L('Abdullah','アブドゥラ'),L('Rahman','ラーマン'),L('Ismail','イスマイル'),L('Ibrahim','イブラヒム'),L('Tan','タン'),L('Lim','リム'),L('Lee','リー'),L('Wong','ウォン'),L('Nair','ナイル'),L('Subramaniam','スブラマニアム')]
+        },
+        {
+          code: 'sg', flag: '🇸🇬', name: { en: 'Singapore', ja: 'シンガポール' }, subregion: 'southeast-asia', order: 'given-first', middleNameRate: 0.15,
+          m: [L('Ethan','イーサン'),L('Lucas','ルーカス'),L('Ryan','ライアン'),L('Wei Jie','ウェイジエ'),L('Zhi Hao','ジーハオ'),L('Amir','アミール'),L('Rohan','ローハン'),L('Marcus','マーカス')],
+          f: [L('Chloe','クロエ'),L('Rachel','レイチェル'),L('Hui Min','ホイミン'),L('Xin Yi','シンイー'),L('Aisha','アイシャ'),L('Kavya','カヴィヤ'),L('Grace','グレース'),L('Hannah','ハンナ')],
+          n: [L('Alex','アレックス'),L('Jamie','ジェイミー'),L('Kai','カイ'),L('Robin','ロビン')],
+          s: [L('Tan','タン'),L('Lim','リム'),L('Lee','リー'),L('Ng','ン'),L('Ong','オン'),L('Wong','ウォン'),L('Goh','ゴー'),L('Chua','チュア'),L('Chan','チャン'),L('Koh','コー'),L('Abdullah','アブドゥラ'),L('Pillai','ピライ')]
+        },
+
+        // --- SOUTH ASIA ---
+        {
+          code: 'in', flag: '🇮🇳', name: { en: 'India', ja: 'インド' }, subregion: 'south-asia', order: 'given-first', middleNameRate: 0.12,
+          m: [N('आरव','Aarav','アーラヴ'),N('विवान','Vihaan','ヴィハーン'),N('अर्जुन','Arjun','アルジュン'),N('आदित्य','Aditya','アディティヤ'),N('रोहन','Rohan','ローハン'),N('विक्रम','Vikram','ヴィクラム'),N('राहुल','Rahul','ラーフル'),N('सिद्धार्थ','Siddharth','シッダールタ'),N('कबीर','Kabir','カビール'),N('करन','Karan','カラン'),N('निखिल','Nikhil','ニキル'),N('प्रणव','Pranav','プラナヴ')],
+          f: [N('अनन्या','Ananya','アナンヤ'),N('दिया','Diya','ディヤ'),N('प्रिया','Priya','プリヤ'),N('काव्या','Kavya','カヴィヤ'),N('आर्या','Aarya','アーリヤ'),N('मीरा','Meera','ミーラ'),N('नेहा','Neha','ネハ'),N('रिया','Riya','リヤ'),N('इशिता','Ishita','イシタ'),N('श्रेया','Shreya','シュレヤ'),N('अदिति','Aditi','アディティ'),N('नंदिनी','Nandini','ナンディニ')],
+          n: [N('किरण','Kiran','キラン'),N('आर्य','Arya','アーリヤ'),N('देव','Dev','デーヴ'),N('सोनम','Sonam','ソナム'),N('अभि','Abhi','アビ'),N('नूर','Noor','ヌール')],
+          s: [N('शर्मा','Sharma','シャルマ'),N('पटेल','Patel','パテル'),N('सिंह','Singh','シン'),N('कुमार','Kumar','クマール'),N('गुप्ता','Gupta','グプタ'),N('वर्मा','Verma','ヴェルマ'),N('रेड्डी','Reddy','レッディ'),N('राव','Rao','ラオ'),N('नायर','Nair','ナイル'),N('बोस','Bose','ボース'),N('चटर्जी','Chatterjee','チャテルジー'),N('मेहता','Mehta','メフタ'),N('जोशी','Joshi','ジョシ'),N('देसाई','Desai','デサイ')]
+        },
+        {
+          code: 'pk', flag: '🇵🇰', name: { en: 'Pakistan', ja: 'パキスタン' }, subregion: 'south-asia', order: 'given-first', middleNameRate: 0.12,
+          m: [N('علی','Ali','アリ'),N('حمزہ','Hamza','ハムザ'),N('عثمان','Usman','ウスマン'),N('بلال','Bilal','ビラル'),N('عمر','Umar','ウマル'),N('زید','Zaid','ザイド'),N('حسن','Hassan','ハッサン'),N('فرحان','Farhan','ファルハン')],
+          f: [N('عائشہ','Ayesha','アイシャ'),N('فاطمہ','Fatima','ファーティマ'),N('مریم','Maryam','マルヤム'),N('زينب','Zainab','ザイナブ'),N('حنا','Hina','ヒナ'),N('صنا','Sana','サナ'),N('ماہین','Maheen','マヒーン'),N('سارہ','Sara','サラ')],
+          n: [N('نور','Noor','ヌール'),N('ایمان','Iman','イマーン'),N('ریا','Raza','ラザ')],
+          s: [N('خان','Khan','カーン'),N('احمد','Ahmed','アハメド'),N('ملک','Malik','マリク'),N('بٹ','Butt','バット'),N('قریشی','Qureshi','クライシ'),N('چوہدری','Chaudhry','チョウドリー'),N('شاہ','Shah','シャー'),N('عباسی','Abbasi','アッバースィー')]
+        },
+        {
+          code: 'bd', flag: '🇧🇩', name: { en: 'Bangladesh', ja: 'バングラデシュ' }, subregion: 'south-asia', order: 'given-first', middleNameRate: 0.15,
+          m: [N('রাফি','Rafi','ラフィ'),N('তানভীর','Tanvir','タンヴィル'),N('সাকিব','Sakib','サキブ'),N('মেহেদী','Mehedi','メヘディ'),N('আরিফ','Arif','アリフ'),N('ইমরান','Imran','イムラン')],
+          f: [N('ফারজানা','Farzana','ファルザナ'),N('নুসরাত','Nusrat','ヌスラト'),N('তাসনিম','Tasnim','タスニム'),N('মাহমুদা','Mahmuda','マハムダ'),N('সাদিয়া','Sadia','サディア'),N('অনন্যা','Ananya','アナンヤ')],
+          n: [N('নূর','Noor','ヌール'),N('আভী','Avi','アヴィ')],
+          s: [N('রহমান','Rahman','ラーマン'),N('ইসলাম','Islam','イスラム'),N('হোসেন','Hossain','ホセイン'),N('আহমেদ','Ahmed','アハメド'),N('খান','Khan','カーン'),N('দাস','Das','ダス'),N('চৌধুরী','Chowdhury','チョウドリー')]
+        },
+        {
+          code: 'lk', flag: '🇱🇰', name: { en: 'Sri Lanka', ja: 'スリランカ' }, subregion: 'south-asia', order: 'given-first', middleNameRate: 0.1,
+          m: [L('Kasun','カスン'),L('Nuwan','ヌワン'),L('Dilshan','ディルシャン'),L('Ravindu','ラヴィンドゥ'),L('Tharindu','タリンドゥ'),L('Suresh','スレシュ')],
+          f: [L('Nadeesha','ナディーシャ'),L('Dilini','ディリニ'),L('Kavindi','カヴィンディ'),L('Chamari','チャマリ'),L('Tharushi','タルシ'),L('Priya','プリヤ')],
+          n: [L('Kiran','キラン'),L('Saman','サマン')],
+          s: [L('Perera','ペレラ'),L('Silva','シルヴァ'),L('Fernando','フェルナンド'),L('De Silva','デ・シルヴァ'),L('Jayasinghe','ジャヤシンハ'),L('Bandara','バンダラ'),L('Wickramasinghe','ウィクラマシンハ')]
+        },
+        {
+          code: 'np', flag: '🇳🇵', name: { en: 'Nepal', ja: 'ネパール' }, subregion: 'south-asia', order: 'given-first', middleNameRate: 0.08,
+          m: [L('Aarav','アーラヴ'),L('Suman','スマン'),L('Bikram','ビクラム'),L('Prakash','プラカシュ'),L('Roshan','ロシャン'),L('Sagar','サガル')],
+          f: [L('Sita','シータ'),L('Anisha','アニシャ'),L('Prakriti','プラクリティ'),L('Pooja','プジャ'),L('Rina','リナ'),L('Maya','マヤ')],
+          n: [L('Kiran','キラン'),L('Suman','スマン')],
+          s: [L('Shrestha','シュレスタ'),L('Thapa','タパ'),L('Gurung','グルン'),L('Tamang','タマン'),L('Magar','マガル'),L('Rai','ライ'),L('Adhikari','アディカリ')]
+        },
+
+        // --- CENTRAL ASIA ---
+        {
+          code: 'kz', flag: '🇰🇿', name: { en: 'Kazakhstan', ja: 'カザフスタン' }, subregion: 'central-asia', order: 'given-first', middleNameRate: 0.05,
+          m: [N('Нұрлан','Nurlan','ヌルラン'),N('Асхат','Askhat','アスハト'),N('Әли','Ali','アリ'),N('Димаш','Dimash','ディマシュ'),N('Ерлан','Yerlan','イェルラン'),N('Арман','Arman','アルマン')],
+          f: [N('Айгүл','Aigul','アイグル'),N('Мадина','Madina','マディナ'),N('Аружан','Aruzhan','アルジャン'),N('Дина','Dina','ディナ'),N('Сауле','Saule','サウレ'),N('Айым','Aiym','アイム')],
+          n: [N('Нұр','Nur','ヌル'),N('Сая','Saya','サヤ')],
+          s: [N('Ахметов','Akhmetov','アフメトフ'),N('Серікбай','Serikbay','セリクバイ'),N('Нұрғали','Nurgali','ヌルガリ'),N('Омаров','Omarov','オマロフ'),N('Қасымов','Kasymov','カシモフ'),N('Ысқақов','Iskakov','イスカコフ')]
+        },
+        {
+          code: 'uz', flag: '🇺🇿', name: { en: 'Uzbekistan', ja: 'ウズベキスタン' }, subregion: 'central-asia', order: 'given-first', middleNameRate: 0.05,
+          m: [L('Aziz','アジズ'),L('Bekzod','ベクゾド'),L('Jasur','ジャスル'),L('Rustam','ルスタム'),L('Sardor','サルドル'),L('Temur','テムル')],
+          f: [L('Dilnoza','ディルノザ'),L('Madina','マディナ'),L('Malika','マリカ'),L('Nigora','ニゴラ'),L('Sevara','セヴァラ'),L('Zilola','ジロラ')],
+          n: [L('Nur','ヌル'),L('Kamol','カモル')],
+          s: [L('Karimov','カリモフ'),L('Rahimov','ラヒモフ'),L('Tursunov','トゥルスノフ'),L('Saidov','サイドフ'),L('Abdullayev','アブドゥラエフ'),L('Yusupov','ユスポフ')]
+        },
+
+        // --- MIDDLE EAST & WEST ASIA ---
+        {
+          code: 'tr', flag: '🇹🇷', name: { en: 'Türkiye', ja: 'トルコ' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.12,
+          m: [L('Yusuf','ユスフ'),L('Emir','エミル'),L('Kerem','ケレム'),L('Mehmet','メフメト'),L('Ahmet','アフメト'),L('Mustafa','ムスタファ'),L('Burak','ブラク'),L('Can','ジャン'),L('Deniz','デニズ'),L('Eren','エレン')],
+          f: [L('Zeynep','ゼイネプ'),L('Elif','エリフ'),L('Defne','デフネ'),L('Ayşe','アイシェ'),L('Ece','エジェ'),L('Selin','セリン'),L('Derya','デリア'),L('Leyla','レイラ'),L('Melis','メリス'),L('İrem','イレム')],
+          n: [L('Deniz','デニズ'),L('Umut','ウムト'),L('Ekin','エキン'),L('Yağmur','ヤームル'),L('Derya','デリア')],
+          s: [L('Yılmaz','ユルマズ'),L('Kaya','カヤ'),L('Demir','デミル'),L('Şahin','シャヒン'),L('Çelik','チェリク'),L('Yıldız','ユルドゥズ'),L('Aydın','アイドゥン'),L('Arslan','アルスラン'),L('Öztürk','オズテュルク'),L('Aksoy','アクソイ'),L('Koç','コチ'),L('Kurt','クルト')]
+        },
+        {
+          code: 'ir', flag: '🇮🇷', name: { en: 'Iran', ja: 'イラン' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0,
+          m: [N('آرش','Arash','アラシュ'),N('داریوش','Dariush','ダリウシュ'),N('امیر','Amir','アミール'),N('سینا','Sina','シーナー'),N('رضا','Reza','レザー'),N('کیان','Kian','キアン'),N('مهدی','Mehdi','メフディ'),N('فرهاد','Farhad','ファルハド')],
+          f: [N('سارا','Sara','サラ'),N('مریم','Maryam','マルヤム'),N('شیرین','Shirin','シリン'),N('نگار','Negar','ネガール'),N('لیلا','Leila','レイラ'),N('پریا','Paria','パリア'),N('آوا','Ava','アヴァ'),N('هستی','Hasti','ハスティ')],
+          n: [N('آذر','Azar','アザル'),N('شادی','Shadi','シャディ'),N('پویا','Pouya','プーヤ')],
+          s: [N('محمدی','Mohammadi','モハンマディ'),N('حسینی','Hosseini','ホセイニ'),N('احمدی','Ahmadi','アフマディ'),N('رضایی','Rezaei','レザイ'),N('کریمی','Karimi','カリミ'),N('موسوی','Mousavi','ムーサヴィ'),N('رحیمی','Rahimi','ラヒミ'),N('نادری','Naderi','ナデリ')]
+        },
+        { code: 'sa', flag: '🇸🇦', name: { en: 'Saudi Arabia', ja: 'サウジアラビア' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'ae', flag: '🇦🇪', name: { en: 'United Arab Emirates', ja: 'アラブ首長国連邦' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'jo', flag: '🇯🇴', name: { en: 'Jordan', ja: 'ヨルダン' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'lb', flag: '🇱🇧', name: { en: 'Lebanon', ja: 'レバノン' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.05, ...POOL_ARAB },
+        {
+          code: 'il', flag: '🇮🇱', name: { en: 'Israel', ja: 'イスラエル' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.08,
+          m: [N('נועם','Noam','ノアム'),N('איתי','Itai','イタイ'),N('דניאל','Daniel','ダニエル'),N('אורי','Ori','オリ'),N('אריאל','Ariel','アリエル'),N('עומר','Omer','オメル'),N('יונתן','Yonatan','ヨナタン'),N('דוד','David','ダヴィド')],
+          f: [N('תמר','Tamar','タマル'),N('נועה','Noa','ノア'),N('מאיה','Maya','マヤ'),N('אביגיל','Avigail','アビガイル'),N('יעל','Yael','ヤエル'),N('שירה','Shira','シラ'),N('מיכל','Michal','ミハル'),N('רוני','Roni','ロニ')],
+          n: [N('נועם','Noam','ノアム'),N('אורי','Ori','オリ'),N('אריאל','Ariel','アリエル'),N('שחר','Shahar','シャハル'),N('רוני','Roni','ロニ')],
+          s: [N('כהן','Cohen','コーエン'),N('לוי','Levi','レヴィ'),N('מזרחי','Mizrachi','ミズラヒ'),N('פרץ','Peretz','ペレツ'),N('ביטון','Biton','ビトン'),N('אברהם','Avraham','アヴラハム'),N('פרידמן','Friedman','フリードマン'),N('שפירא','Shapiro','シャピロ')]
+        },
+        {
+          code: 'ge', flag: '🇬🇪', name: { en: 'Georgia', ja: 'ジョージア' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0,
+          m: [N('გიორგი','Giorgi','ギオルギ'),N('ლუკა','Luka','ルカ'),N('დავით','Davit','ダヴィト'),N('ნიკოლოზ','Nikoloz','ニコロズ'),N('ალექსანდრე','Aleksandre','アレクサンドレ'),N('ირაკლი','Irakli','イラクリ')],
+          f: [N('ნინო','Nino','ニノ'),N('მარიამ','Mariam','マリアム'),N('თამარ','Tamar','タマル'),N('ანა','Ana','アナ'),N('ელენე','Elene','エレネ'),N('სოფიო','Sopio','ソピオ')],
+          n: [N('ნიკა','Nika','ニカ'),N('სანდრო','Sandro','サンドロ')],
+          s: [N('ბერიძე','Beridze','ベリゼ'),N('კაპანაძე','Kapanadze','カパナゼ'),N('გელაშვილი','Gelashvili','ゲラシュヴィリ'),N('მაისურაძე','Maisuradze','マイスラゼ'),N('გიორგაძე','Giorgadze','ギオルガゼ'),N('ლომიძე','Lomidze','ロミゼ')]
+        },
+        {
+          code: 'am', flag: '🇦🇲', name: { en: 'Armenia', ja: 'アルメニア' }, subregion: 'middle-east', order: 'given-first', middleNameRate: 0.0,
+          m: [N('Արամ','Aram','アラム'),N('Դավիթ','Davit','ダヴィト'),N('Տիգրան','Tigran','ティグラン'),N('Արմեն','Armen','アルメン'),N('Նարեկ','Narek','ナレク'),N('Հայկ','Hayk','ハイク')],
+          f: [N('Անի','Ani','アニ'),N('Մարիամ','Mariam','マリアム'),N('Նարե','Nare','ナレ'),N('Աննա','Anna','アンナ'),N('Սոնա','Sona','ソナ'),N('Լիլիթ','Lilit','リリト')],
+          n: [N('Սաշա','Sasha','サーシャ'),N('Ալեքս','Alex','アレックス')],
+          s: [N('Հովհաննիսյան','Hovhannisyan','ホヴハンニシャン'),N('Գրիգորյան','Grigoryan','グリゴリアン'),N('Սարգսյան','Sargsyan','サルグシャン'),N('Հակոբյան','Hakobyan','ハコビャン'),N('Պետրոսյան','Petrosyan','ペトロシャン'),N('Խաչատրյան','Khachatryan','ハチャトゥリアン')]
+        },
+
+        // --- NORDIC ---
+        {
+          code: 'se', flag: '🇸🇪', name: { en: 'Sweden', ja: 'スウェーデン' }, subregion: 'nordic', order: 'given-first', middleNameRate: 0.25,
+          m: [L('Lucas','ルーカス'),L('William','ウィリアム'),L('Liam','リアム'),L('Hugo','フーゴ'),L('Oscar','オスカル'),L('Elias','エリアス'),L('Axel','アクセル'),L('Erik','エリック'),L('Henrik','ヘンリク'),L('Viktor','ヴィクトル'),L('Filip','フィリップ'),L('Nils','ニルス')],
+          f: [L('Alice','アリス'),L('Maja','マイヤ'),L('Elsa','エルサ'),L('Astrid','アストリッド'),L('Freja','フレイヤ'),L('Alma','アルマ'),L('Saga','サーガ'),L('Ebba','エッバ'),L('Klara','クララ'),L('Ingrid','イングリッド'),L('Linnea','リンネア'),L('Sofia','ソフィア')],
+          n: [L('Kim','キム'),L('Robin','ロビン'),L('Alex','アレックス'),L('Charlie','チャーリー'),L('Mika','ミカ'),L('Love','ローヴェ')],
+          s: [L('Andersson','アンデション'),L('Johansson','ヨハンソン'),L('Karlsson','カールソン'),L('Nilsson','ニルソン'),L('Eriksson','エリクソン'),L('Larsson','ラーション'),L('Olsson','オルソン'),L('Persson','ペーション'),L('Svensson','スヴェンソン'),L('Gustafsson','グスタフソン'),L('Lindqvist','リンドクヴィスト'),L('Bergström','ベリストレム'),L('Lindberg','リンドベリ'),L('Holm','ホルム')]
+        },
+        {
+          code: 'no', flag: '🇳🇴', name: { en: 'Norway', ja: 'ノルウェー' }, subregion: 'nordic', order: 'given-first', middleNameRate: 0.22,
+          m: [L('Jakob','ヤコブ'),L('Emil','エミール'),L('Noah','ノア'),L('Oliver','オリヴァー'),L('Lukas','ルーカス'),L('Henrik','ヘンリク'),L('Sander','サンデル'),L('Jonas','ヨナス'),L('Magnus','マグヌス'),L('Håkon','ホーコン')],
+          f: [L('Nora','ノラ'),L('Emma','エマ'),L('Sofie','ソフィー'),L('Ingrid','イングリッド'),L('Maja','マイヤ'),L('Emilie','エミリー'),L('Olivia','オリヴィア'),L('Frida','フリーダ'),L('Astrid','アストリッド'),L('Ida','イダ')],
+          n: [L('Kim','キム'),L('Robin','ロビン'),L('Alex','アレックス'),L('Iben','イーベン'),L('Vilde','ヴィルデ')],
+          s: [L('Hansen','ハンセン'),L('Johansen','ヨハンセン'),L('Olsen','オルセン'),L('Larsen','ラルセン'),L('Andersen','アンデルセン'),L('Pedersen','ペデルセン'),L('Nilsen','ニルセン'),L('Solberg','ソルベルグ'),L('Berg','ベルグ'),L('Bakken','バッケン'),L('Dahl','ダール'),L('Holm','ホルム')]
+        },
+        {
+          code: 'dk', flag: '🇩🇰', name: { en: 'Denmark', ja: 'デンマーク' }, subregion: 'nordic', order: 'given-first', middleNameRate: 0.25,
+          m: [L('William','ウィリアム'),L('Oscar','オスカー'),L('Carl','カール'),L('Mikkel','ミケル'),L('Rasmus','ラスムス'),L('Søren','セーレン'),L('Mads','マッツ'),L('Kasper','カスパー'),L('Frederik','フレデリック'),L('Emil','エミール')],
+          f: [L('Alma','アルマ'),L('Ida','イダ'),L('Freja','フレイヤ'),L('Clara','クララ'),L('Emma','エマ'),L('Sofia','ソフィア'),L('Sofie','ソフィー'),L('Maja','マイヤ'),L('Nora','ノラ'),L('Astrid','アストリッド')],
+          n: [L('Kim','キム'),L('Robin','ロビン'),L('Alex','アレックス'),L('Charlie','チャーリー'),L('Sascha','サシャ')],
+          s: [L('Nielsen','ニールセン'),L('Jensen','イェンセン'),L('Hansen','ハンセン'),L('Pedersen','ペデルセン'),L('Andersen','アンデルセン'),L('Christensen','クリステンセン'),L('Larsen','ラルセン'),L('Sørensen','セーレンセン'),L('Rasmussen','ラスムセン'),L('Møller','メラー'),L('Poulsen','ポウルセン'),L('Holm','ホルム')]
+        },
+        {
+          code: 'fi', flag: '🇫🇮', name: { en: 'Finland', ja: 'フィンランド' }, subregion: 'nordic', order: 'given-first', middleNameRate: 0.28,
+          m: [L('Leo','レオ'),L('Elias','エリアス'),L('Onni','オンニ'),L('Väinö','ヴァイノ'),L('Mikko','ミッコ'),L('Juhani','ユハニ'),L('Aleksi','アレクシ'),L('Olli','オッリ'),L('Matias','マティアス'),L('Sami','サミ')],
+          f: [L('Aino','アイノ'),L('Olivia','オリヴィア'),L('Sofia','ソフィア'),L('Aada','アーダ'),L('Helmi','ヘルミ'),L('Kerttu','ケルトゥ'),L('Emma','エマ'),L('Venla','ヴェンラ'),L('Riikka','リーッカ'),L('Sanna','サンナ')],
+          n: [L('Aamu','アーム'),L('Lumi','ルミ'),L('Kaj','カイ'),L('Miska','ミスカ'),L('Olli','オッリ')],
+          s: [L('Korhonen','コルホネン'),L('Virtanen','ヴィルタネン'),L('Mäkinen','マキネン'),L('Nieminen','ニエミネン'),L('Mäkelä','マケラ'),L('Hämäläinen','ハマライネン'),L('Laine','ライネ'),L('Heikkinen','ヘイッキネン'),L('Koskinen','コスキネン'),L('Järvinen','ヤルヴィネン')]
+        },
+        {
+          code: 'is', flag: '🇮🇸', name: { en: 'Iceland', ja: 'アイスランド' }, subregion: 'nordic', order: 'given-first', middleNameRate: 0.2, hasGenderedSurnames: true,
+          m: [L('Jón','ヨン'),L('Sigurður','シグルズ'),L('Guðmundur','グズムンドゥル'),L('Gunnar','グンナル'),L('Ólafur','オーラヴル'),L('Aron','アロン'),L('Emil','エミール'),L('Alexander','アレクサンデル'),L('Viktor','ヴィクトル'),L('Mikael','ミカエル')],
+          f: [L('Guðrún','グズルーン'),L('Anna','アンナ'),L('Sigríður','シグリズル'),L('Kristín','クリスティン'),L('Margrét','マルグレート'),L('Embla','エンブラ'),L('Katrín','カトリン'),L('Freyja','フレイヤ'),L('Sara','サラ'),L('Helga','ヘルガ')],
+          n: [L('Blær','プライル'),L('Alex','アレックス'),L('Árni','アウルニ'),L('Kári','カウリ')],
+          s: [
+            G(L('Jónsson','ヨンソン'), L('Jónsdóttir','ヨンスドッティル'), L('Jónsbur','ヨンスブル')),
+            G(L('Sigurðsson','シグルズソン'), L('Sigurðsdóttir','シグルズスドッティル'), L('Sigurðsbur','シグルズスブル')),
+            G(L('Guðmundsson','グズムンドソン'), L('Guðmundsdóttir','グズムンズドッティル'), L('Guðmundsbur','グズムンズブル')),
+            G(L('Gunnarsson','グンナルソン'), L('Gunnarsdóttir','グンナルスドッティル'), L('Gunnarsbur','グンナルスブル')),
+            G(L('Ólafsson','オーラフソン'), L('Ólafsdóttir','オーラフスドッティル'), L('Ólafsbur','オーラフスブル')),
+            G(L('Magnússon','マグヌスソン'), L('Magnúsdóttir','マグヌスドッティル'), L('Magnúsbur','マグヌスブル')),
+            G(L('Stefánsson','ステファンソン'), L('Stefánsdóttir','ステファンスドッティル'), L('Stefánsbur','ステファンスブル')),
+            G(L('Einarsson','エイナルソン'), L('Einarsdóttir','エイナルスドッティル'), L('Einarsbur','エイナルスブル'))
+          ]
+        },
+
+        // --- BALTIC ---
+        {
+          code: 'ee', flag: '🇪🇪', name: { en: 'Estonia', ja: 'エストニア' }, subregion: 'baltic', order: 'given-first', middleNameRate: 0.1,
+          m: [L('Robin','ロビン'),L('Rasmus','ラスムス'),L('Oliver','オリヴァー'),L('Mark','マルク'),L('Oskar','オスカル'),L('Martin','マルティン'),L('Karl','カール'),L('Sebastian','セバスチャン')],
+          f: [L('Sofia','ソフィア'),L('Mia','ミア'),L('Lenna','レンナ'),L('Marta','マルタ'),L('Emma','エマ'),L('Anna','アンナ'),L('Laura','ラウラ'),L('Maria','マリア')],
+          n: [L('Robin','ロビン'),L('Alex','アレックス')],
+          s: [L('Tamm','タム'),L('Saar','サール'),L('Sepp','セップ'),L('Mägi','マギ'),L('Kask','カスク'),L('Kukk','クック'),L('Rebane','レバネ'),L('Ilves','イルヴェス')]
+        },
+        {
+          code: 'lv', flag: '🇱🇻', name: { en: 'Latvia', ja: 'ラトビア' }, subregion: 'baltic', order: 'given-first', middleNameRate: 0.05, hasGenderedSurnames: true,
+          m: [L('Roberts','ロベルツ'),L('Olivers','オリヴェルス'),L('Marks','マルクス'),L('Kārlis','カールリス'),L('Jānis','ヤーニス'),L('Artūrs','アルトゥールス')],
+          f: [L('Sofija','ソフィヤ'),L('Emīlija','エミーリヤ'),L('Alise','アリセ'),L('Anna','アンナ'),L('Marta','マルタ'),L('Laura','ラウラ')],
+          n: [L('Aleks','アレクス'),L('Nik','ニク')],
+          s: [
+            G(L('Bērziņš','ベールズィンシュ'), L('Bērziņa','ベールズィニャ')),
+            G(L('Kalniņš','カルニンシュ'), L('Kalniņa','カルニニャ')),
+            G(L('Ozoliņš','オゾリンシュ'), L('Ozoliņa','オゾリニャ')),
+            G(L('Jansons','ヤンソンス'), L('Jansone','ヤンソネ')),
+            G(L('Ozols','オゾルス'), L('Ozola','オゾラ')),
+            G(L('Liepiņš','リエピンシュ'), L('Liepiņa','リエピニャ'))
+          ]
+        },
+        {
+          code: 'lt', flag: '🇱🇹', name: { en: 'Lithuania', ja: 'リトアニア' }, subregion: 'baltic', order: 'given-first', middleNameRate: 0.05, hasGenderedSurnames: true,
+          m: [L('Markas','マルカス'),L('Benas','ベナス'),L('Jonas','ヨナス'),L('Lukas','ルカス'),L('Matas','マタス'),L('Nojus','ノユス')],
+          f: [L('Sofija','ソフィヤ'),L('Emilija','エミリヤ'),L('Amelija','アメリヤ'),L('Gabija','ガビヤ'),L('Lėja','レヤ'),L('Kamilė','カミレ')],
+          n: [L('Aleksas','アレクサス'),L('Nika','ニカ')],
+          s: [
+            G(L('Kazlauskas','カズラウスカス'), L('Kazlauskaitė','カズラウスカイテ')),
+            G(L('Jankauskas','ヤンカウスカス'), L('Jankauskaitė','ヤンカウスカイテ')),
+            G(L('Petrauskas','ペトラウスカス'), L('Petrauskaitė','ペトラウスカイテ')),
+            G(L('Stankevičius','スタンケヴィチュス'), L('Stankevičiūtė','スタンケヴィチューテ')),
+            G(L('Vasiliauskas','ヴァシリアウスカス'), L('Vasiliauskaitė','ヴァシリアウスカイテ'))
+          ]
+        },
+
+        // --- WESTERN EUROPE ---
+        {
+          code: 'gb', flag: '🇬🇧', name: { en: 'United Kingdom', ja: 'イギリス' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.28,
+          m: [L('Oliver','オリヴァー'),L('George','ジョージ'),L('Arthur','アーサー'),L('Noah','ノア'),L('Muhammad','ムハンマド'),L('Leo','レオ'),L('Oscar','オスカー'),L('Harry','ハリー'),L('Jack','ジャック'),L('Henry','ヘンリー'),L('Charlie','チャーリー'),L('Thomas','トーマス'),L('Edward','エドワード'),L('William','ウィリアム'),L('James','ジェームズ'),L('Alfie','アルフィー')],
+          f: [L('Olivia','オリヴィア'),L('Amelia','アメリア'),L('Isla','アイラ'),L('Ava','アヴァ'),L('Ivy','アイヴィー'),L('Freya','フレイヤ'),L('Lily','リリー'),L('Florence','フローレンス'),L('Mia','ミア'),L('Willow','ウィロー'),L('Rosie','ロージー'),L('Sophia','ソフィア'),L('Grace','グレース'),L('Charlotte','シャーロット'),L('Eleanor','エレノア'),L('Poppy','ポピー')],
+          n: [L('Robin','ロビン'),L('Charlie','チャーリー'),L('Sam','サム'),L('Alex','アレックス'),L('Jamie','ジェイミー'),L('Rowan','ローワン'),L('Morgan','モーガン'),L('Ellis','エリス')],
+          s: [L('Smith','スミス'),L('Jones','ジョーンズ'),L('Williams','ウィリアムズ'),L('Taylor','テイラー'),L('Brown','ブラウン'),L('Davies','デイヴィス'),L('Evans','エヴァンズ'),L('Wilson','ウィルソン'),L('Thomas','トーマス'),L('Roberts','ロバーツ'),L('Johnson','ジョンソン'),L('Lewis','ルイス'),L('Walker','ウォーカー'),L('Robinson','ロビンソン'),L('Wood','ウッド'),L('Thompson','トンプソン'),L('White','ホワイト'),L('Watson','ワトソン'),L('Jackson','ジャクソン'),L('Wright','ライト')]
+        },
+        {
+          code: 'ie', flag: '🇮🇪', name: { en: 'Ireland', ja: 'アイルランド' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.25,
+          m: [L('Jack','ジャック'),L('James','ジェームズ'),L('Daniel','ダニエル'),L('Conor','コナー'),L('Seán','ショーン'),L('Liam','リアム'),L('Cillian','キリアン'),L('Ronan','ローナン'),L('Patrick','パトリック'),L('Finn','フィン')],
+          f: [L('Grace','グレース'),L('Fiadh','フィア'),L('Emily','エミリー'),L('Sophie','ソフィー'),L('Saoirse','シアーシャ'),L('Niamh','ニーヴ'),L('Aoife','イーファ'),L('Caoimhe','キーヴァ'),L('Ciara','キアラ'),L('Maeve','メイヴ')],
+          n: [L('Rowan','ローワン'),L('Jamie','ジェイミー'),L('Shannon','シャノン'),L('Robin','ロビン'),L('Casey','ケイシー')],
+          s: [L('Murphy','マーフィー'),L('Kelly','ケリー'),L('O’Sullivan','オサリヴァン'),L('Walsh','ウォルシュ'),L('O’Brien','オブライエン'),L('Byrne','バーン'),L('Ryan','ライアン'),L('O’Connor','オコナー'),L('O’Neill','オニール'),L('Doyle','ドイル'),L('Gallagher','ギャラガー'),L('Brennan','ブレナン')]
+        },
+        {
+          code: 'fr', flag: '🇫🇷', name: { en: 'France', ja: 'フランス' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.24,
+          m: [L('Gabriel','ガブリエル'),L('Léo','レオ'),L('Raphaël','ラファエル'),L('Louis','ルイ'),L('Arthur','アルチュール'),L('Jules','ジュール'),L('Lucas','リュカ'),L('Hugo','ユーゴ'),L('Antoine','アントワーヌ'),L('Julien','ジュリアン'),L('Théo','テオ'),L('Pierre','ピエール'),L('Mathieu','マチュー'),L('Étienne','エティエンヌ'),L('Nicolas','ニコラ'),L('Romain','ロマン')],
+          f: [L('Jade','ジャド'),L('Louise','ルイーズ'),L('Ambre','アンブル'),L('Alice','アリス'),L('Chloé','クロエ'),L('Élodie','エロディ'),L('Camille','カミーユ'),L('Inès','イネス'),L('Léa','レア'),L('Manon','マノン'),L('Zoé','ゾエ'),L('Margaux','マルゴー'),L('Céline','セリーヌ'),L('Juliette','ジュリエット'),L('Claire','クレール'),L('Sophie','ソフィー')],
+          n: [L('Camille','カミーユ'),L('Dominique','ドミニク'),L('Claude','クロード'),L('Sacha','サシャ'),L('Andrea','アンドレア'),L('Lou','ルー'),L('Alix','アリックス'),L('Charlie','チャーリー')],
+          s: [L('Martin','マルタン'),L('Bernard','ベルナール'),L('Thomas','トマ'),L('Petit','プティ'),L('Robert','ロベール'),L('Richard','リシャール'),L('Durand','デュラン'),L('Dubois','デュボワ'),L('Moreau','モロー'),L('Laurent','ローラン'),L('Simon','シモン'),L('Michel','ミシェル'),L('Lefèvre','ルフェーヴル'),L('Leroy','ルロワ'),L('Roux','ルー'),L('Fournier','フルニエ'),L('Girard','ジラール'),L('Bonnet','ボネ'),L('Fontaine','フォンテーヌ'),L('Chevalier','シュヴァリエ')]
+        },
+        {
+          code: 'de', flag: '🇩🇪', name: { en: 'Germany', ja: 'ドイツ' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.22,
+          m: [L('Noah','ノア'),L('Matteo','マッテオ'),L('Leon','レオン'),L('Finn','フィン'),L('Paul','パウル'),L('Lukas','ルーカス'),L('Jonas','ヨナス'),L('Felix','フェリックス'),L('Maximilian','マクシミリアン'),L('Niklas','ニクラス'),L('Tobias','トビアス'),L('Stefan','シュテファン'),L('Hannes','ハンネス'),L('Julian','ユリアン'),L('Moritz','モーリッツ'),L('Jan','ヤン')],
+          f: [L('Emilia','エミリア'),L('Mia','ミア'),L('Sophia','ゾフィア'),L('Emma','エマ'),L('Hannah','ハンナ'),L('Lina','リナ'),L('Mila','ミラ'),L('Ella','エラ'),L('Clara','クララ'),L('Marie','マリー'),L('Anna','アンナ'),L('Lena','レーナ'),L('Johanna','ヨハンナ'),L('Katharina','カタリーナ'),L('Laura','ラウラ'),L('Julia','ユーリア')],
+          n: [L('Kim','キム'),L('Sascha','ザシャ'),L('Robin','ロビン'),L('Toni','トニ'),L('Alex','アレックス'),L('Luca','ルカ'),L('Mika','ミカ'),L('Kiran','キラン')],
+          s: [L('Müller','ミュラー'),L('Schmidt','シュミット'),L('Schneider','シュナイダー'),L('Fischer','フィッシャー'),L('Weber','ヴェーバー'),L('Meyer','マイヤー'),L('Wagner','ヴァーグナー'),L('Becker','ベッカー'),L('Schulz','シュルツ'),L('Hoffmann','ホフマン'),L('Schäfer','シェーファー'),L('Koch','コッホ'),L('Bauer','バウアー'),L('Richter','リヒター'),L('Klein','クライン'),L('Wolf','ヴォルフ'),L('Schröder','シュレーダー'),L('Neumann','ノイマン'),L('Braun','ブラウン'),L('Zimmermann','ツィマーマン')]
+        },
+        {
+          code: 'nl', flag: '🇳🇱', name: { en: 'Netherlands', ja: 'オランダ' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.2,
+          m: [L('Noah','ノア'),L('Liam','リアム'),L('Lucas','ルーカス'),L('Daan','ダーン'),L('Sem','セム'),L('Bram','ブラム'),L('Thijs','タイス'),L('Joris','ヨリス'),L('Hendrik','ヘンドリック'),L('Pieter','ピーター')],
+          f: [L('Emma','エマ'),L('Julia','ユリア'),L('Mila','ミラ'),L('Sophie','ソフィー'),L('Sanne','サンネ'),L('Lotte','ロッテ'),L('Anouk','アヌーク'),L('Eva','エヴァ'),L('Fleur','フルール'),L('Noor','ノール')],
+          n: [L('Robin','ロビン'),L('Sam','サム'),L('Bo','ボー'),L('Quinn','クイン'),L('Jip','イップ')],
+          s: [L('de Jong','デ・ヨング'),L('Jansen','ヤンセン'),L('de Vries','デ・フリース'),L('van den Berg','ファン・デン・ベルフ'),L('van Dijk','ファン・ダイク'),L('Bakker','バッカー'),L('Visser','フィッサー'),L('Smit','スミット'),L('Meijer','メイヤー'),L('Mulder','ムルダー'),L('Bos','ボス'),L('Vos','フォス')]
+        },
+        {
+          code: 'be', flag: '🇧🇪', name: { en: 'Belgium', ja: 'ベルギー' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.22,
+          m: [L('Arthur','アルチュール'),L('Noah','ノア'),L('Louis','ルイ'),L('Lucas','リュカ'),L('Jules','ジュール'),L('Liam','リアム'),L('Mathis','マティス'),L('Wouter','ワウター')],
+          f: [L('Olivia','オリヴィア'),L('Emma','エマ'),L('Louise','ルイーズ'),L('Mila','ミラ'),L('Camille','カミーユ'),L('Elena','エレナ'),L('Amélie','アメリー'),L('Noor','ノール')],
+          n: [L('Camille','カミーユ'),L('Robin','ロビン'),L('Sacha','サシャ'),L('Sam','サム')],
+          s: [L('Peeters','ペータース'),L('Janssens','ヤンセンス'),L('Maes','マース'),L('Jacobs','ヤコブス'),L('Mertens','メルテンス'),L('Willems','ウィレムス'),L('Dubois','デュボワ'),L('Lambert','ランベール'),L('Dupont','デュポン'),L('Laurent','ローラン')]
+        },
+        {
+          code: 'ch', flag: '🇨🇭', name: { en: 'Switzerland', ja: 'スイス' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.18,
+          m: [L('Noah','ノア'),L('Liam','リアム'),L('Matteo','マッテオ'),L('Leon','レオン'),L('Luca','ルカ'),L('Lukas','ルーカス'),L('Gabriel','ガブリエル'),L('Julian','ユリアン')],
+          f: [L('Mia','ミア'),L('Emma','エマ'),L('Elena','エレナ'),L('Sofia','ソフィア'),L('Mila','ミラ'),L('Lea','レア'),L('Lina','リナ'),L('Anna','アンナ')],
+          n: [L('Robin','ロビン'),L('Noé','ノエ'),L('Alex','アレックス'),L('Sacha','サシャ')],
+          s: [L('Müller','ミュラー'),L('Meier','マイアー'),L('Schmid','シュミット'),L('Keller','ケラー'),L('Weber','ヴェーバー'),L('Huber','フーバー'),L('Schneider','シュナイダー'),L('Favre','ファーヴル'),L('Rochat','ロシャ'),L('Bernasconi','ベルナスコーニ')]
+        },
+        {
+          code: 'at', flag: '🇦🇹', name: { en: 'Austria', ja: 'オーストリア' }, subregion: 'western-europe', order: 'given-first', middleNameRate: 0.2,
+          m: [L('Paul','パウル'),L('Jakob','ヤーコプ'),L('Maximilian','マクシミリアン'),L('Elias','エリアス'),L('Felix','フェリックス'),L('Lukas','ルーカス'),L('Tobias','トビアス'),L('Anton','アントン')],
+          f: [L('Anna','アンナ'),L('Marie','マリー'),L('Emma','エマ'),L('Sophia','ゾフィア'),L('Hannah','ハンナ'),L('Lena','レーナ'),L('Emilia','エミリア'),L('Johanna','ヨハンナ')],
+          n: [L('Robin','ロビン'),L('Luca','ルカ'),L('Kim','キム')],
+          s: [L('Gruber','グルーバー'),L('Huber','フーバー'),L('Bauer','バウアー'),L('Wagner','ヴァーグナー'),L('Müller','ミュラー'),L('Pichler','ピヒラー'),L('Steiner','シュタイナー'),L('Moser','モーザー'),L('Mayer','マイヤー'),L('Hofer','ホーファー')]
+        },
+
+        // --- SOUTHERN EUROPE ---
+        {
+          code: 'it', flag: '🇮🇹', name: { en: 'Italy', ja: 'イタリア' }, subregion: 'southern-europe', order: 'given-first', middleNameRate: 0.14,
+          m: [L('Leonardo','レオナルド'),L('Francesco','フランチェスコ'),L('Alessandro','アレッサンドロ'),L('Lorenzo','ロレンツォ'),L('Mattia','マッティア'),L('Andrea','アンドレア'),L('Gabriele','ガブリエーレ'),L('Matteo','マッテオ'),L('Riccardo','リッカルド'),L('Tommaso','トンマーゾ'),L('Marco','マルコ'),L('Giovanni','ジョヴァンニ')],
+          f: [L('Sofia','ソフィア'),L('Aurora','アウローラ'),L('Giulia','ジュリア'),L('Ginevra','ジネヴラ'),L('Vittoria','ヴィットーリア'),L('Beatrice','ベアトリーチェ'),L('Alice','アリーチェ'),L('Emma','エンマ'),L('Chiara','キアラ'),L('Francesca','フランチェスカ'),L('Martina','マルティーナ'),L('Elena','エレナ')],
+          n: [L('Andrea','アンドレア'),L('Celeste','チェレステ'),L('Alex','アレックス'),L('Sasha','サシャ'),L('Miki','ミキ')],
+          s: [L('Rossi','ロッシ'),L('Russo','ルッソ'),L('Ferrari','フェッラーリ'),L('Esposito','エスポージト'),L('Bianchi','ビアンキ'),L('Romano','ロマーノ'),L('Colombo','コロンボ'),L('Ricci','リッチ'),L('Marino','マリーノ'),L('Greco','グレーコ'),L('Bruno','ブルーノ'),L('Gallo','ガッロ'),L('Conti','コンティ'),L('De Luca','デ・ルーカ'),L('Costa','コスタ'),L('Giordano','ジョルダーノ')]
+        },
+        {
+          code: 'es', flag: '🇪🇸', name: { en: 'Spain', ja: 'スペイン' }, subregion: 'southern-europe', order: 'given-first', middleNameRate: 0.18,
+          ...POOL_SPANISH
+        },
+        {
+          code: 'pt', flag: '🇵🇹', name: { en: 'Portugal', ja: 'ポルトガル' }, subregion: 'southern-europe', order: 'given-first', middleNameRate: 0.2,
+          ...POOL_PORTUGUESE
+        },
+        {
+          code: 'gr', flag: '🇬🇷', name: { en: 'Greece', ja: 'ギリシャ' }, subregion: 'southern-europe', order: 'given-first', middleNameRate: 0.08, hasGenderedSurnames: true,
+          m: [N('Γιώργος','Giorgos','ヨルゴス'),N('Νίκος','Nikos','ニコス'),N('Κώστας','Kostas','コスタス'),N('Δημήτρης','Dimitris','ディミトリス'),N('Γιάννης','Yannis','ヤニス'),N('Αλέξανδρος','Alexandros','アレクサンドロス'),N('Παναγιώτης','Panagiotis','パナギオティス'),N('Βασίλης','Vasilis','ヴァシリス')],
+          f: [N('Μαρία','Maria','マリア'),N('Ελένη','Eleni','エレニ'),N('Κατερίνα','Katerina','カテリーナ'),N('Σοφία','Sofia','ソフィア'),N('Βασιλική','Vasiliki','ヴァシリキ'),N('Άννα','Anna','アンナ'),N('Χριστίνα','Christina','クリスティナ'),N('Ιωάννα','Ioanna','イオアンナ')],
+          n: [N('Άλεξ','Alex','アレックス'),N('Νίκι','Niki','ニキ'),N('Αλέξης','Alexis','アレクシス')],
+          s: [
+            G(N('Παπαδόπουλος','Papadopoulos','パパドプーロス'), N('Παπαδοπούλου','Papadopoulou','パパドプールー')),
+            G(N('Παπαδάκης','Papadakis','パパダキス'), N('Παπαδάκη','Papadaki','パパダキ')),
+            G(N('Νικολάου','Nikolaou','ニコラウ'), N('Νικολάου','Nikolaou','ニコラウ')),
+            G(N('Γεωργίου','Georgiou','ゲオルギウ'), N('Γεωργίου','Georgiou','ゲオルギウ')),
+            G(N('Οικονόμου','Oikonomou','イコノム'), N('Οικονόμου','Oikonomou','イコノム')),
+            G(N('Βασιλείου','Vasileiou','ヴァシリウ'), N('Βασιλείου','Vasileiou','ヴァシリウ')),
+            G(N('Καραγιάννης','Karagiannis','カラヤニス'), N('Καραγιάννη','Karagianni','カラヤニ')),
+            G(N('Μακρής','Makris','マクリス'), N('Μακρή','Makri','マクリ'))
+          ]
+        },
+
+        // --- EASTERN EUROPE ---
+        {
+          code: 'ru', flag: '🇷🇺', name: { en: 'Russia', ja: 'ロシア' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.22, hasGenderedSurnames: true,
+          m: [N('Александр','Aleksandr','アレクサンドル'),N('Михаил','Mikhail','ミハイル'),N('Максим','Maksim','マクシム'),N('Артём','Artyom','アルチョム'),N('Иван','Ivan','イワン'),N('Дмитрий','Dmitry','ドミトリー'),N('Алексей','Aleksei','アレクセイ'),N('Сергей','Sergei','セルゲイ'),N('Андрей','Andrei','アンドレイ'),N('Никита','Nikita','ニキータ'),N('Владимир','Vladimir','ウラジーミル'),N('Егор','Yegor','エゴール'),N('Даниил','Daniil','ダニイル'),N('Кирилл','Kirill','キリル')],
+          f: [N('София','Sofia','ソフィア'),N('Анна','Anna','アンナ'),N('Мария','Maria','マリヤ'),N('Елена','Yelena','エレーナ'),N('Ольга','Olga','オリガ'),N('Наталья','Natalia','ナタリヤ'),N('Анастасия','Anastasia','アナスタシア'),N('Дарья','Daria','ダリヤ'),N('Полина','Polina','ポリーナ'),N('Екатерина','Yekaterina','エカテリーナ'),N('Виктория','Viktoria','ヴィクトリア'),N('Алина','Alina','アリーナ'),N('Ирина','Irina','イリーナ'),N('Ксения','Ksenia','クセニヤ')],
+          n: [N('Саша','Sasha','サーシャ'),N('Женя','Zhenya','ジェーニャ'),N('Валя','Valya','ヴァーリャ'),N('Никита','Nikita','ニキータ'),N('Алекса','Aleksa','アレクサ'),N('Юра','Yura','ユーラ')],
+          s: [
+            G(N('Иванов','Ivanov','イワノフ'), N('Иванова','Ivanova','イワノワ')),
+            G(N('Смирнов','Smirnov','スミルノフ'), N('Смирнова','Smirnova','スミルノワ')),
+            G(N('Кузнецов','Kuznetsov','クズネツォフ'), N('Кузнецова','Kuznetsova','クズネツォワ')),
+            G(N('Попов','Popov','ポポフ'), N('Попова','Popova','ポポワ')),
+            G(N('Васильев','Vasilyev','ワシーリエフ'), N('Васильева','Vasilyeva','ワシーリエワ')),
+            G(N('Петров','Petrov','ペトロフ'), N('Петрова','Petrova','ペトロワ')),
+            G(N('Соколов','Sokolov','ソコロフ'), N('Соколова','Sokolova','ソコロワ')),
+            G(N('Михайлов','Mikhailov','ミハイロフ'), N('Михайлова','Mikhailova','ミハイロワ')),
+            G(N('Новиков','Novikov','ノヴィコフ'), N('Новикова','Novikova','ノヴィコワ')),
+            G(N('Фёдоров','Fyodorov','フョードロフ'), N('Фёдорова','Fyodorova','フョードロワ')),
+            G(N('Морозов','Morozov','モロゾフ'), N('Морозова','Morozova','モロゾワ')),
+            G(N('Волков','Volkov','ヴォルコフ'), N('Волкова','Volkova','ヴォルコワ')),
+            G(N('Алексеев','Alekseev','アレクセーエフ'), N('Алексеева','Alekseeva','アレクセーエワ')),
+            G(N('Лебедев','Lebedev','レベデフ'), N('Лебедева','Lebedeva','レベデワ'))
+          ]
+        },
+        {
+          code: 'ua', flag: '🇺🇦', name: { en: 'Ukraine', ja: 'ウクライナ' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.12, hasGenderedSurnames: true,
+          m: [N('Олександр','Oleksandr','オレクサンドル'),N('Артем','Artem','アルテム'),N('Максим','Maksym','マクシム'),N('Богдан','Bohdan','ボフダン'),N('Дмитро','Dmytro','ドミトロ'),N('Іван','Ivan','イワン'),N('Андрій','Andrii','アンドリー'),N('Тарас','Taras','タラス')],
+          f: [N('Софія','Sofiia','ソフィーヤ'),N('Анна','Anna','アンナ'),N('Марія','Mariia','マリーヤ'),N('Олена','Olena','オレナ'),N('Дарина','Daryna','ダリーナ'),N('Вікторія','Viktoriia','ヴィクトーリヤ'),N('Наталія','Nataliia','ナタリーヤ'),N('Катерина','Kateryna','カテリーナ')],
+          n: [N('Саша','Sasha','サーシャ'),N('Женя','Zhenya','ジェーニャ'),N('Олекса','Oleksa','オレクサ')],
+          s: [
+            N('Мельник','Melnyk','メルニク'), N('Шевченко','Shevchenko','シェフチェンコ'), N('Коваленко','Kovalenko','コヴァレンコ'),
+            N('Бондаренко','Bondarenko','ボンダレンコ'), N('Ткаченко','Tkachenko','トカチェンコ'), N('Кравченко','Kravchenko','クラヴチェンコ'),
+            G(N('Ковальчук','Kovalchuk','コヴァルチュク'), N('Ковальчук','Kovalchuk','コヴァルチュク')),
+            N('Бойко','Boiko','ボイコ')
+          ]
+        },
+        {
+          code: 'pl', flag: '🇵🇱', name: { en: 'Poland', ja: 'ポーランド' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.18, hasGenderedSurnames: true,
+          m: [L('Antoni','アントニ'),L('Jan','ヤン'),L('Aleksander','アレクサンデル'),L('Franciszek','フランチシェク'),L('Nikodem','ニコデム'),L('Jakub','ヤクブ'),L('Łukasz','ウカシュ'),L('Piotr','ピョートル'),L('Michał','ミハウ'),L('Tomasz','トマシュ')],
+          f: [L('Zofia','ゾフィア'),L('Zuzanna','ズザンナ'),L('Hanna','ハンナ'),L('Maja','マヤ'),L('Laura','ラウラ'),L('Julia','ユリア'),L('Oliwia','オリヴィア'),L('Alicja','アリツヤ'),L('Lena','レナ'),L('Katarzyna','カタジナ')],
+          n: [L('Aleks','アレクス'),L('Niko','ニコ'),L('Kuba','クバ'),L('Sam','サム')],
+          s: [
+            G(L('Nowak','ノヴァク'), L('Nowak','ノヴァク')),
+            G(L('Kowalski','コヴァルスキ'), L('Kowalska','コヴァルスカ')),
+            G(L('Wiśniewski','ヴィシニェフスキ'), L('Wiśniewska','ヴィシニェフスカ')),
+            G(L('Wójcik','ヴイチック'), L('Wójcik','ヴイチック')),
+            G(L('Kowalczyk','コヴァルチク'), L('Kowalczyk','コヴァルチク')),
+            G(L('Kamiński','カミンスキ'), L('Kamińska','カミンスカ')),
+            G(L('Lewandowski','レヴァンドフスキ'), L('Lewandowska','レヴァンドフスカ')),
+            G(L('Zieliński','ジェリンスキ'), L('Zielińska','ジェリンスカ')),
+            G(L('Szymański','シマンスキ'), L('Szymańska','シマンスカ')),
+            G(L('Dąbrowski','ドンブロフスキ'), L('Dąbrowska','ドンブロフスカ'))
+          ]
+        },
+        {
+          code: 'cz', flag: '🇨🇿', name: { en: 'Czechia', ja: 'チェコ' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.08, hasGenderedSurnames: true,
+          m: [L('Jakub','ヤクブ'),L('Jan','ヤン'),L('Tomáš','トマーシュ'),L('Matyáš','マチャーシュ'),L('Adam','アダム'),L('Filip','フィリップ'),L('Lukáš','ルカーシュ'),L('Ondřej','オンドジェイ')],
+          f: [L('Eliška','エリシュカ'),L('Viktorie','ヴィクトリエ'),L('Anna','アンナ'),L('Sofie','ソフィエ'),L('Tereza','テレザ'),L('Ema','エマ'),L('Karolína','カロリーナ'),L('Adéla','アデーラ')],
+          n: [L('Alex','アレックス'),L('Robin','ロビン'),L('Nik','ニク')],
+          s: [
+            G(L('Novák','ノヴァーク'), L('Nováková','ノヴァーコヴァー')),
+            G(L('Svoboda','スヴォボダ'), L('Svobodová','スヴォボドヴァー')),
+            G(L('Novotný','ノヴォトニー'), L('Novotná','ノヴォトナー')),
+            G(L('Dvořák','ドヴォジャーク'), L('Dvořáková','ドヴォジャーコヴァー')),
+            G(L('Černý','チェルニー'), L('Černá','チェルナー')),
+            G(L('Procházka','プロハースカ'), L('Procházková','プロハースコヴァー')),
+            G(L('Kučera','クチェラ'), L('Kučerová','クチェロヴァー'))
+          ]
+        },
+        {
+          code: 'sk', flag: '🇸🇰', name: { en: 'Slovakia', ja: 'スロバキア' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.08, hasGenderedSurnames: true,
+          m: [L('Jakub','ヤクブ'),L('Samuel','サムエル'),L('Adam','アダム'),L('Oliver','オリヴァー'),L('Michal','ミハル'),L('Tomáš','トマーシュ'),L('Filip','フィリップ')],
+          f: [L('Sofia','ソフィア'),L('Eliška','エリシュカ'),L('Nina','ニナ'),L('Ema','エマ'),L('Viktória','ヴィクトーリア'),L('Natália','ナターリア')],
+          n: [L('Alex','アレックス'),L('Niki','ニキ')],
+          s: [
+            G(L('Horváth','ホルヴァート'), L('Horváthová','ホルヴァートヴァー')),
+            G(L('Kováč','コヴァーチ'), L('Kováčová','コヴァーチョヴァー')),
+            G(L('Varga','ヴァルガ'), L('Vargová','ヴァルゴヴァー')),
+            G(L('Tóth','トート'), L('Tóthová','トートヴァー')),
+            G(L('Nagy','ナジ'), L('Nagyová','ナジョヴァー'))
+          ]
+        },
+        {
+          code: 'hu', flag: '🇭🇺', name: { en: 'Hungary', ja: 'ハンガリー' }, subregion: 'eastern-europe', order: 'family-first', middleNameRate: 0.1,
+          m: [L('Bence','ベンツェ'),L('Máté','マーテー'),L('Dominik','ドミニク'),L('Levente','レヴェンテ'),L('Noel','ノエル'),L('Dániel','ダーニエル'),L('Gábor','ガーボル'),L('Zoltán','ゾルターン')],
+          f: [L('Hanna','ハンナ'),L('Anna','アンナ'),L('Zoé','ゾエ'),L('Léna','レーナ'),L('Luca','ルツァ'),L('Emma','エンマ'),L('Zsófia','ジョーフィア'),L('Boglárka','ボグラールカ')],
+          n: [L('Alex','アレックス'),L('Dominik','ドミニク'),L('Krisz','クリス')],
+          s: [L('Nagy','ナジ'),L('Kovács','コヴァーチ'),L('Tóth','トート'),L('Szabó','サボー'),L('Horváth','ホルヴァート'),L('Varga','ヴァルガ'),L('Kiss','キシュ'),L('Molnár','モルナール'),L('Németh','ネーメト'),L('Farkas','ファルカシュ')]
+        },
+        {
+          code: 'ro', flag: '🇷🇴', name: { en: 'Romania', ja: 'ルーマニア' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.15,
+          m: [L('Andrei','アンドレイ'),L('Alexandru','アレクサンドル'),L('David','ダヴィド'),L('Stefan','シュテファン'),L('Mihai','ミハイ'),L('Gabriel','ガブリエル'),L('Ion','イオン')],
+          f: [L('Sofia','ソフィア'),L('Maria','マリア'),L('Elena','エレナ'),L('Ioana','イオアナ'),L('Ana','アナ'),L('Andreea','アンドレア'),L('Daria','ダリア')],
+          n: [L('Alex','アレックス'),L('Gabi','ガビ'),L('Toni','トニ')],
+          s: [L('Popa','ポパ'),L('Popescu','ポペスク'),L('Ionescu','イオネスク'),L('Nistor','ニストル'),L('Stan','スタン'),L('Dumitru','ドゥミトル'),L('Stoica','ストイカ')]
+        },
+        {
+          code: 'bg', flag: '🇧🇬', name: { en: 'Bulgaria', ja: 'ブルガリア' }, subregion: 'eastern-europe', order: 'given-first', middleNameRate: 0.1, hasGenderedSurnames: true,
+          m: [N('Александър','Aleksandar','アレクサンダル'),N('Георги','Georgi','ゲオルギ'),N('Мартин','Martin','マルティン'),N('Никола','Nikola','ニコラ'),N('Иван','Ivan','イヴァン'),N('Калоян','Kaloyan','カロヤン')],
+          f: [N('Виктория','Viktoriya','ヴィクトリヤ'),N('Мария','Mariya','マリヤ'),N('Никол','Nikol','ニコル'),N('Рая','Raya','ラヤ'),N('София','Sofiya','ソフィヤ'),N('Елена','Elena','エレナ')],
+          n: [N('Алекс','Aleks','アレクス'),N('Ники','Niki','ニキ')],
+          s: [
+            G(N('Иванов','Ivanov','イヴァノフ'), N('Иванова','Ivanova','イヴァノワ')),
+            G(N('Георгиев','Georgiev','ゲオルギエフ'), N('Георгиева','Georgieva','ゲオルギエワ')),
+            G(N('Димитров','Dimitrov','ディミトロフ'), N('Димитрова','Dimitrova','ディミトロワ')),
+            G(N('Петров','Petrov','ペトロフ'), N('Петрова','Petrova','ペトロワ')),
+            G(N('Николов','Nikolov','ニコロフ'), N('Николова','Nikolova','ニコロワ'))
+          ]
+        },
+
+        // --- BALKANS ---
+        {
+          code: 'rs', flag: '🇷🇸', name: { en: 'Serbia', ja: 'セルビア' }, subregion: 'balkans', order: 'given-first', middleNameRate: 0.0,
+          m: [N('Лука','Luka','ルカ'),N('Лазар','Lazar','ラザル'),N('Стефан','Stefan','ステファン'),N('Александар','Aleksandar','アレクサンダル'),N('Никола','Nikola','ニコラ'),N('Марко','Marko','マルコ')],
+          f: [N('Софија','Sofija','ソフィヤ'),N('Дуња','Dunja','ドゥニャ'),N('Мила','Mila','ミラ'),N('Теодора','Teodora','テオドラ'),N('Јелена','Jelena','イェレナ'),N('Ана','Ana','アナ')],
+          n: [N('Саша','Saša','サーシャ'),N('Вања','Vanja','ヴァニャ')],
+          s: [N('Јовановић','Jovanović','ヨヴァノヴィッチ'),N('Петровић','Petrović','ペトロヴィッチ'),N('Николић','Nikolić','ニコリッチ'),N('Марковић','Marković','マルコヴィッチ'),N('Ђорђевић','Đorđević','ジョルジェヴィッチ'),N('Стојановић','Stojanović','ストヤノヴィッチ')]
+        },
+        {
+          code: 'hr', flag: '🇭🇷', name: { en: 'Croatia', ja: 'クロアチア' }, subregion: 'balkans', order: 'given-first', middleNameRate: 0.0,
+          m: [L('Luka','ルカ'),L('Jakov','ヤコヴ'),L('David','ダヴィド'),L('Ivan','イヴァン'),L('Marko','マルコ'),L('Petar','ペタル')],
+          f: [L('Mia','ミア'),L('Lucija','ルツィヤ'),L('Nika','ニカ'),L('Ema','エマ'),L('Sara','サラ'),L('Ana','アナ')],
+          n: [L('Matija','マティヤ'),L('Vanja','ヴァニャ'),L('Alex','アレックス')],
+          s: [L('Horvat','ホルヴァト'),L('Kovačević','コヴァチェヴィッチ'),L('Babić','バビッチ'),L('Marić','マリッチ'),L('Jurić','ユリッチ'),L('Novak','ノヴァク')]
+        },
+        {
+          code: 'si', flag: '🇸🇮', name: { en: 'Slovenia', ja: 'スロベニア' }, subregion: 'balkans', order: 'given-first', middleNameRate: 0.0,
+          m: [L('Luka','ルカ'),L('Filip','フィリップ'),L('Nik','ニク'),L('Jakob','ヤコブ'),L('Mark','マルク'),L('Jan','ヤン')],
+          f: [L('Ema','エマ'),L('Zala','ザラ'),L('Mia','ミア'),L('Julija','ユリヤ'),L('Hana','ハナ'),L('Sara','サラ')],
+          n: [L('Alex','アレックス'),L('Robin','ロビン')],
+          s: [L('Novak','ノヴァク'),L('Horvat','ホルヴァト'),L('Kovačič','コヴァチッチ'),L('Krajnc','クラインツ'),L('Zupančič','ズパンチッチ'),L('Potočnik','ポトチュニク')]
+        },
+        {
+          code: 'al', flag: '🇦🇱', name: { en: 'Albania', ja: 'アルバニア' }, subregion: 'balkans', order: 'given-first', middleNameRate: 0.0,
+          m: [L('Noel','ノエル'),L('Aron','アロン'),L('Roel','ロエル'),L('Ardit','アルディト'),L('Ilir','イリル'),L('Besnik','ベスニク')],
+          f: [L('Amelia','アメリア'),L('Ajla','アイラ'),L('Aria','アリア'),L('Elira','エリラ'),L('Drita','ドリタ'),L('Teuta','テウタ')],
+          n: [L('Erin','エリン'),L('Luan','ルアン')],
+          s: [L('Hoxha','ホジャ'),L('Shehu','シェフ'),L('Prifti','プリフティ'),L('Dervishi','デルヴィシ'),L('Krasniqi','クラスニチ'),L('Berisha','ベリシャ')]
+        },
+
+        // --- NORTH AMERICA ---
+        {
+          code: 'us', flag: '🇺🇸', name: { en: 'United States', ja: 'アメリカ合衆国' }, subregion: 'north-america', order: 'given-first', middleNameRate: 0.3,
+          m: [L('Liam','リアム'),L('Noah','ノア'),L('Oliver','オリヴァー'),L('James','ジェームズ'),L('Elijah','イライジャ'),L('William','ウィリアム'),L('Henry','ヘンリー'),L('Lucas','ルーカス'),L('Benjamin','ベンジャミン'),L('Theodore','セオドア'),L('Mateo','マテオ'),L('Levi','リーヴァイ'),L('Sebastian','セバスチャン'),L('Daniel','ダニエル'),L('Jack','ジャック'),L('Michael','マイケル'),L('Alexander','アレクサンダー'),L('Owen','オーウェン'),L('Ethan','イーサン'),L('Logan','ローガン')],
+          f: [L('Olivia','オリヴィア'),L('Emma','エマ'),L('Charlotte','シャーロット'),L('Amelia','アメリア'),L('Sophia','ソフィア'),L('Isabella','イザベラ'),L('Ava','アヴァ'),L('Mia','ミア'),L('Evelyn','エヴリン'),L('Luna','ルナ'),L('Harper','ハーパー'),L('Camila','カミラ'),L('Sofia','ソフィア'),L('Scarlett','スカーレット'),L('Elizabeth','エリザベス'),L('Eleanor','エレノア'),L('Emily','エミリー'),L('Chloe','クロエ'),L('Madison','マディソン'),L('Grace','グレース')],
+          n: [L('Jordan','ジョーダン'),L('Taylor','テイラー'),L('Morgan','モーガン'),L('Casey','ケイシー'),L('Riley','ライリー'),L('Quinn','クイン'),L('Avery','エイヴリー'),L('Skyler','スカイラー'),L('Rowan','ローワン'),L('Alex','アレックス')],
+          s: [L('Smith','スミス'),L('Johnson','ジョンソン'),L('Williams','ウィリアムズ'),L('Brown','ブラウン'),L('Jones','ジョーンズ'),L('Garcia','ガルシア'),L('Miller','ミラー'),L('Davis','デイヴィス'),L('Rodriguez','ロドリゲス'),L('Martinez','マルティネス'),L('Hernandez','エルナンデス'),L('Lopez','ロペス'),L('Wilson','ウィルソン'),L('Anderson','アンダーソン'),L('Thomas','トーマス'),L('Taylor','テイラー'),L('Moore','ムーア'),L('Jackson','ジャクソン'),L('Martin','マーティン'),L('Lee','リー')]
+        },
+        {
+          code: 'ca', flag: '🇨🇦', name: { en: 'Canada', ja: 'カナダ' }, subregion: 'north-america', order: 'given-first', middleNameRate: 0.28,
+          m: [L('Noah','ノア'),L('Liam','リアム'),L('Jackson','ジャクソン'),L('Lucas','ルーカス'),L('Leo','レオ'),L('Oliver','オリヴァー'),L('William','ウィリアム'),L('Gabriel','ガブリエル'),L('Étienne','エティエンヌ'),L('Owen','オーウェン')],
+          f: [L('Olivia','オリヴィア'),L('Emma','エマ'),L('Charlotte','シャーロット'),L('Amelia','アメリア'),L('Sophia','ソフィア'),L('Chloe','クロエ'),L('Camille','カミーユ'),L('Zoé','ゾエ'),L('Maya','マヤ'),L('Hannah','ハンナ')],
+          n: [L('Alex','アレックス'),L('Charlie','チャーリー'),L('Jordan','ジョーダン'),L('Riley','ライリー'),L('Camille','カミーユ')],
+          s: [L('Smith','スミス'),L('Brown','ブラウン'),L('Tremblay','トランブレイ'),L('Martin','マーティン'),L('Roy','ロワ'),L('Gagnon','ガニョン'),L('Lee','リー'),L('Wilson','ウィルソン'),L('Johnson','ジョンソン'),L('MacDonald','マクドナルド'),L('Côté','コテ'),L('Bouchard','ブシャール')]
+        },
+
+        // --- CENTRAL AMERICA & CARIBBEAN ---
+        { code: 'mx', flag: '🇲🇽', name: { en: 'Mexico', ja: 'メキシコ' }, subregion: 'central-caribbean', order: 'given-first', middleNameRate: 0.22, ...POOL_SPANISH },
+        { code: 'cu', flag: '🇨🇺', name: { en: 'Cuba', ja: 'キューバ' }, subregion: 'central-caribbean', order: 'given-first', middleNameRate: 0.15, ...POOL_SPANISH },
+        { code: 'jm', flag: '🇯🇲', name: { en: 'Jamaica', ja: 'ジャマイカ' }, subregion: 'central-caribbean', order: 'given-first', middleNameRate: 0.22, ...POOL_ANGLO },
+        { code: 'do', flag: '🇩🇴', name: { en: 'Dominican Republic', ja: 'ドミニカ共和国' }, subregion: 'central-caribbean', order: 'given-first', middleNameRate: 0.2, ...POOL_SPANISH },
+
+        // --- SOUTH AMERICA ---
+        { code: 'br', flag: '🇧🇷', name: { en: 'Brazil', ja: 'ブラジル' }, subregion: 'south-america', order: 'given-first', middleNameRate: 0.2, ...POOL_PORTUGUESE },
+        { code: 'ar', flag: '🇦🇷', name: { en: 'Argentina', ja: 'アルゼンチン' }, subregion: 'south-america', order: 'given-first', middleNameRate: 0.2, ...POOL_SPANISH },
+        { code: 'co', flag: '🇨🇴', name: { en: 'Colombia', ja: 'コロンビア' }, subregion: 'south-america', order: 'given-first', middleNameRate: 0.2, ...POOL_SPANISH },
+        { code: 'cl', flag: '🇨🇱', name: { en: 'Chile', ja: 'チリ' }, subregion: 'south-america', order: 'given-first', middleNameRate: 0.2, ...POOL_SPANISH },
+        { code: 'pe', flag: '🇵🇪', name: { en: 'Peru', ja: 'ペルー' }, subregion: 'south-america', order: 'given-first', middleNameRate: 0.2, ...POOL_SPANISH },
+
+        // --- NORTH AFRICA ---
+        { code: 'eg', flag: '🇪🇬', name: { en: 'Egypt', ja: 'エジプト' }, subregion: 'north-africa', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'ma', flag: '🇲🇦', name: { en: 'Morocco', ja: 'モロッコ' }, subregion: 'north-africa', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'dz', flag: '🇩🇿', name: { en: 'Algeria', ja: 'アルジェリア' }, subregion: 'north-africa', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+        { code: 'tn', flag: '🇹🇳', name: { en: 'Tunisia', ja: 'チュニジア' }, subregion: 'north-africa', order: 'given-first', middleNameRate: 0.0, ...POOL_ARAB },
+
+        // --- WEST AFRICA ---
+        {
+          code: 'ng', flag: '🇳🇬', name: { en: 'Nigeria', ja: 'ナイジェリア' }, subregion: 'west-africa', order: 'given-first', middleNameRate: 0.18,
+          m: [L('Chinedu','チネドゥ'),L('Oluwaseun','オルワセウン'),L('Emeka','エメカ'),L('Tunde','トゥンデ'),L('Ibrahim','イブラヒム'),L('Seyi','セイ'),L('Adebayo','アデバヨ'),L('Chukwuemeka','チュクエメカ')],
+          f: [L('Adaeze','アダエゼ'),L('Chidinma','チディンマ'),L('Amaka','アマカ'),L('Folake','フォラケ'),L('Amina','アミナ'),L('Ngozi','ンゴジ'),L('Zainab','ザイナブ'),L('Kemi','ケミ')],
+          n: [L('Oluwaseun','オルワセウン'),L('Seyi','セイ'),L('Tobi','トビ'),L('Dami','ダミ')],
+          s: [L('Okafor','オカフォー'),L('Adeyemi','アデイェミ'),L('Balogun','バログン'),L('Olatunji','オラトゥンジ'),L('Eze','エゼ'),L('Nwosu','ンウォス'),L('Ibrahim','イブラヒム'),L('Bello','ベロ')]
+        },
+        {
+          code: 'gh', flag: '🇬🇭', name: { en: 'Ghana', ja: 'ガーナ' }, subregion: 'west-africa', order: 'given-first', middleNameRate: 0.18,
+          m: [L('Kwame','クワメ'),L('Kofi','コフィ'),L('Yaw','ヤウ'),L('Kwabena','クワベナ'),L('Kojo','コジョ'),L('Nana','ナナ')],
+          f: [L('Akosua','アコスア'),L('Abena','アベナ'),L('Ama','アマ'),L('Akua','アクア'),L('Afia','アフィア'),L('Esi','エシ')],
+          n: [L('Nana','ナナ'),L('Kobby','コビー')],
+          s: [L('Mensah','メンサー'),L('Owusu','オウス'),L('Boateng','ボアテン'),L('Osei','オセイ'),L('Appiah','アピア'),L('Asante','アサンテ')]
+        },
+        {
+          code: 'sn', flag: '🇸🇳', name: { en: 'Senegal', ja: 'セネガル' }, subregion: 'west-africa', order: 'given-first', middleNameRate: 0.1,
+          m: [L('Mamadou','ママドゥ'),L('Ibrahima','イブラヒマ'),L('Moussa','ムーサ'),L('Cheikh','シェイク'),L('Ousmane','ウスマン'),L('Modou','モドゥ')],
+          f: [L('Fatou','ファトゥ'),L('Aminata','アミナタ'),L('Awa','アワ'),L('Khady','カディ'),L('Mariama','マリアマ'),L('Ndeye','ンデイ')],
+          n: [L('Dominique','ドミニク'),L('Camille','カミーユ')],
+          s: [L('Diop','ディオップ'),L('Ndiaye','ンジャイ'),L('Fall','ファル'),L('Faye','ファイ'),L('Sow','ソウ'),L('Ba','バ'),L('Gueye','ゲイ')]
+        },
+
+        // --- EAST AFRICA ---
+        {
+          code: 'ke', flag: '🇰🇪', name: { en: 'Kenya', ja: 'ケニア' }, subregion: 'east-africa', order: 'given-first', middleNameRate: 0.2,
+          m: [L('Brian','ブライアン'),L('Kevin','ケヴィン'),L('David','デイヴィッド'),L('Kamau','カマウ'),L('Juma','ジュマ'),L('Daniel','ダニエル')],
+          f: [L('Grace','グレース'),L('Faith','フェイス'),L('Mercy','マーシー'),L('Wanjiku','ワンジク'),L('Amina','アミナ'),L('Joy','ジョイ')],
+          n: [L('Alex','アレックス'),L('Robin','ロビン')],
+          s: [L('Mwangi','ムワンギ'),L('Kamau','カマウ'),L('Otieno','オティエノ'),L('Ochieng','オチエン'),L('Kiptoo','キプトゥー'),L('Njoroge','ンジョロゲ')]
+        },
+        {
+          code: 'et', flag: '🇪🇹', name: { en: 'Ethiopia', ja: 'エチオピア' }, subregion: 'east-africa', order: 'given-first', middleNameRate: 0.0,
+          m: [N('ዳዊት','Dawit','ダウィト'),N('አበበ','Abebe','アベベ'),N('ተስፋዬ','Tesfaye','テスファイエ'),N('ዮሐንስ','Yohannes','ヨハネス'),N('ሳሙኤል','Samuel','サムエル'),N('ዳንኤል','Daniel','ダニエル')],
+          f: [N('ሰላም','Selam','セラム'),N('ትዕግስት','Tigist','ティギスト'),N('ሐና','Hanna','ハンナ'),N('ራሄል','Rahel','ラヘル'),N('ቤተልሔም','Betelhem','ベテルヘム'),N('መቅደስ','Mekdes','メクデス')],
+          n: [N('ሰላም','Selam','セラム'),N('ናትናኤል','Natnael','ナトナエル')],
+          s: [N('ታደሰ','Tadesse','タデッセ'),N('በቀለ','Bekele','ベケレ'),N('ገብሬ','Gebre','ゲブレ'),N('ከበደ','Kebede','ケベデ'),N('አለሙ','Alemu','アレム'),N('መኮንን','Mekonnen','メコネン')]
+        },
+        {
+          code: 'tz', flag: '🇹🇿', name: { en: 'Tanzania', ja: 'タンザニア' }, subregion: 'east-africa', order: 'given-first', middleNameRate: 0.12,
+          m: [L('Juma','ジュマ'),L('Baraka','バラカ'),L('Salim','サリム'),L('Hamisi','ハミシ'),L('Joseph','ジョセフ'),L('Emmanuel','エマニュエル')],
+          f: [L('Amina','アミナ'),L('Neema','ネーマ'),L('Rehema','レヘマ'),L('Zainabu','ザイナブ'),L('Halima','ハリマ'),L('Grace','グレース')],
+          n: [L('Baraka','バラカ'),L('Imani','イマニ')],
+          s: [L('Mwamba','ムワンバ'),L('Mwakalinga','ムワカリンガ'),L('Juma','ジュマ'),L('Hassan','ハッサン'),L('Ally','アリー'),L('Msangi','ムサンギ')]
+        },
+
+        // --- SOUTHERN & CENTRAL AFRICA ---
+        {
+          code: 'za', flag: '🇿🇦', name: { en: 'South Africa', ja: '南アフリカ' }, subregion: 'southern-africa', order: 'given-first', middleNameRate: 0.2,
+          m: [L('Thabo','タボ'),L('Sipho','シポ'),L('Liam','リアム'),L('Pieter','ピーター'),L('Johan','ヨハン'),L('Kagiso','カギソ'),L('Siyabonga','シヤボンガ'),L('Noah','ノア')],
+          f: [L('Naledi','ナレディ'),L('Thandi','タンディ'),L('Amahle','アマフレ'),L('Chloe','クロエ'),L('Annelize','アンネリーゼ'),L('Zinhle','ジニレ'),L('Emma','エマ')],
+          n: [L('Kagiso','カギソ'),L('Alex','アレックス'),L('Robin','ロビン')],
+          s: [L('Dlamini','ドラミニ'),L('Nkosi','ンコシ'),L('Ndlovu','ンドロヴ'),L('Khumalo','クマロ'),L('Botha','ボタ'),L('van der Merwe','ファン・デル・メルヴェ'),L('Smith','スミス'),L('Mokoena','モコエナ')]
+        },
+        {
+          code: 'cd', flag: '🇨🇩', name: { en: 'DR Congo', ja: 'コンゴ民主共和国' }, subregion: 'southern-africa', order: 'given-first', middleNameRate: 0.15,
+          m: [L('Jean','ジャン'),L('Patrick','パトリック'),L('Emmanuel','エマニュエル'),L('Dieudonné','デュドネ'),L('Christian','クリスチャン'),L('Samuel','サミュエル')],
+          f: [L('Marie','マリー'),L('Grâce','グラース'),L('Chantal','シャンタル'),L('Sarah','サラ'),L('Esther','エステル'),L('Nicole','ニコール')],
+          n: [L('Camille','カミーユ'),L('Sacha','サシャ')],
+          s: [L('Ilunga','イルンガ'),L('Kabasele','カバセレ'),L('Mukendi','ムケンディ'),L('Kasongo','カソンゴ'),L('Tshisekedi','チセケディ'),L('Kabila','カビラ')]
+        },
+
+        // --- OCEANIA ---
+        { code: 'au', flag: '🇦🇺', name: { en: 'Australia', ja: 'オーストラリア' }, subregion: 'oceania', order: 'given-first', middleNameRate: 0.28, ...POOL_ANGLO },
+        { code: 'nz', flag: '🇳🇿', name: { en: 'New Zealand', ja: 'ニュージーランド' }, subregion: 'oceania', order: 'given-first', middleNameRate: 0.26, ...POOL_ANGLO },
+        {
+          code: 'ws', flag: '🇼🇸', name: { en: 'Samoa', ja: 'サモア' }, subregion: 'oceania', order: 'given-first', middleNameRate: 0.15,
+          m: [L('Sione','シオネ'),L('Tama','タマ'),L('Mikaele','ミカエレ'),L('Iosefa','イオセファ'),L('Luka','ルカ'),L('Malosi','マロシ')],
+          f: [L('Moana','モアナ'),L('Sina','シナ'),L('Leilani','レイラニ'),L('Losa','ロサ'),L('Maria','マリア'),L('Talia','タリア')],
+          n: [L('Manu','マヌ'),L('Kai','カイ')],
+          s: [L('Tui','トゥイ'),L('Fa’avae','ファーヴァエ'),L('Ieremia','イエレミア'),L('Pereira','ペレイラ'),L('Schuster','シュスター'),L('Tofilau','トフィラウ')]
+        }
+      ];
+
+      const COUNTRY_MAP = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
+
+      /* Cross-border Cultural / Linguistic Presets */
+      const PRESETS = [
+        { id: 'all', en: 'All', ja: '全世界', codes: () => COUNTRIES.map(c => c.code) },
+        { id: 'nordic', en: 'Nordic', ja: '北欧', codes: () => ['se','no','dk','fi','is'] },
+        { id: 'scandinavia', en: 'Scandinavia', ja: 'スカンディナヴィア', codes: () => ['se','no','dk'] },
+        { id: 'europe', en: 'Europe', ja: 'ヨーロッパ全体', codes: () => COUNTRIES.filter(c => SUBREGIONS[c.subregion].continent === 'europe').map(c => c.code) },
+        { id: 'asia', en: 'Asia', ja: 'アジア全体', codes: () => COUNTRIES.filter(c => SUBREGIONS[c.subregion].continent === 'asia').map(c => c.code) },
+        { id: 'latam', en: 'Latin America', ja: 'ラテンアメリカ', codes: () => ['mx','cu','do','br','ar','co','cl','pe'] },
+        { id: 'mena', en: 'MENA', ja: '中東・北アフリカ', codes: () => ['tr','ir','sa','ae','jo','lb','eg','ma','dz','tn'] },
+        { id: 'anglo', en: 'Anglosphere', ja: '英語圏', codes: () => ['gb','ie','us','ca','au','nz','sg','za','jm'] },
+        { id: 'franco', en: 'Francophone', ja: 'フランス語圏', codes: () => ['fr','be','ch','ca','sn','cd'] },
+        { id: 'spanish', en: 'Spanish-Speaking', ja: 'スペイン語圏', codes: () => ['es','mx','cu','do','ar','co','cl','pe'] },
+        { id: 'luso', en: 'Lusophone', ja: 'ポルトガル語圏', codes: () => ['pt','br'] },
+        { id: 'german', en: 'German-Speaking', ja: 'ドイツ語圏', codes: () => ['de','at','ch'] },
+        { id: 'arabic', en: 'Arabic-Speaking', ja: 'アラビア語圏', codes: () => ['sa','ae','jo','lb','eg','ma','dz','tn'] },
+        { id: 'slavic', en: 'Slavic', ja: 'スラブ語圏', codes: () => ['ru','ua','pl','cz','sk','bg','rs','hr','si'] },
+        { id: 'sino', en: 'Sinosphere', ja: '中華圏', codes: () => ['cn','tw','hk','sg'] },
+        { id: 'british', en: 'British Isles', ja: 'ブリテン諸島', codes: () => ['gb','ie'] },
+        { id: 'benelux', en: 'Benelux', ja: 'ベネルクス', codes: () => ['nl','be'] },
+        { id: 'iberia', en: 'Iberia', ja: 'イベリア半島', codes: () => ['es','pt'] }
+      ];
+
+      /* =========================================================================
+       * 5. STORAGE, LANGUAGE & THEME HELPERS
+       * ========================================================================= */
+      const STORAGE_KEYS = {
+        settings: 'worldname_studio_settings_v1',
+        saved: 'worldname_studio_saved_v1'
+      };
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // Ignore storage quota/iframe restrictions gracefully
+        }
+      }
+
+      function detectSystemLanguage() {
+        const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+        const primary = String(list[0] || 'en').toLowerCase();
+        // STRICT RULE: ONLY if primary system language starts with 'ja', return 'ja'. All others -> 'en'.
+        return primary.startsWith('ja') ? 'ja' : 'en';
+      }
+
+      function loadInitialSettings() {
+        const defaults = {
+          lang: null, // null = follow system language
+          theme: 'system', // 'system' | 'light' | 'dark'
+          middleMode: 'realistic', // 'realistic' | 'global' | 'custom' | 'off'
+          middleCustomRate: 18, // 0..50
+          copyFormat: 'display' // 'display' | 'native' | 'localized'
+        };
+        const stored = safeReadStorage(STORAGE_KEYS.settings, {});
+        return { ...defaults, ...(stored && typeof stored === 'object' ? stored : {}) };
+      }
+
+      /* =========================================================================
+       * 6. APPLICATION STATE
+       * ========================================================================= */
+      const state = {
+        settings: loadInitialSettings(),
+        activeTab: 'generator', // 'generator' | 'saved'
+        viewMode: 'table', // 'table' | 'cards'
+        targetCount: 10,
+        gender: 'any', // 'any' | 'male' | 'female' | 'neutral'
+        givenInitial: '', // '' or 'A'..'Z'
+        familyInitial: '', // '' or 'A'..'Z'
+        selectedCountries: new Set(['gb', 'us', 'fr', 'de', 'ru', 'jp', 'se']),
+        countrySearch: '',
+        expandedContinents: new Set(['europe', 'asia', 'americas']),
+        results: [],
+        warnings: [],
+        saved: safeReadStorage(STORAGE_KEYS.saved, []),
+        savedSearch: '',
+        savedCountryFilter: '',
+        savedGenderFilter: ''
+      };
+
+      const getLang = () => state.settings.lang || detectSystemLanguage();
+      const t = (key, ...args) => {
+        const dict = I18N[getLang()] || I18N.en;
+        const val = dict[key];
+        return typeof val === 'function' ? val(...args) : (val ?? key);
+      };
+
+      /* =========================================================================
+       * 7. TEXT NORMALIZATION & DUAL-LANGUAGE FORMATTING
+       * ========================================================================= */
+      function toBaseInitial(str) {
+        if (!str) return '';
+        const map = {
+          'Ł':'L','ł':'L','Ø':'O','ø':'O','Å':'A','å':'A','Æ':'A','æ':'A',
+          'Ð':'D','ð':'D','Þ':'T','þ':'T','ß':'S','Đ':'D','đ':'D',
+          'İ':'I','ı':'I','Œ':'O','œ':'O','Ş':'S','ş':'S','Ç':'C','ç':'C','Ğ':'G','ğ':'G'
+        };
+        let out = '';
+        for (const ch of String(str).trim()) {
+          out += map[ch] || ch;
+        }
+        out = out.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const match = out.toUpperCase().match(/[A-Z]/);
+        return match ? match[0] : '';
+      }
+
+      function normalizeForComparison(str) {
+        return String(str || '').replace(/[\s・·.]+/g, '').toLowerCase();
+      }
+
+      function formatNameParts(item, lang) {
+        const country = COUNTRY_MAP[item.countryCode];
+        const isFamilyFirst = country && country.order === 'family-first';
+        const isJapanese = Boolean(country && country.isJapanese);
+
+        const partsNative = isFamilyFirst
+          ? [item.family.native, item.given.native, item.middle ? item.middle.native : null].filter(Boolean)
+          : [item.given.native, item.middle ? item.middle.native : null, item.family.native].filter(Boolean);
+        const nativeFull = partsNative.join(' ');
+
+        const locKey = lang === 'ja' ? 'ja' : 'en';
+        const partsLoc = isFamilyFirst
+          ? [item.family[locKey], item.given[locKey], item.middle ? item.middle[locKey] : null].filter(Boolean)
+          : [item.given[locKey], item.middle ? item.middle[locKey] : null, item.family[locKey]].filter(Boolean);
+
+        const sep = (lang === 'ja' && !isJapanese) ? '・' : ' ';
+        const localizedFull = partsLoc.join(sep);
+
+        const showParen = normalizeForComparison(nativeFull) !== normalizeForComparison(localizedFull);
+        const displayFull = showParen ? `${nativeFull} (${localizedFull})` : nativeFull;
+
+        return { nativeFull, localizedFull, showParen, displayFull };
+      }
+
+      function resolveSurname(entry, gender) {
+        if (entry && entry.male && entry.female) {
+          if (gender === 'female') return entry.female;
+          if (gender === 'neutral') return entry.neutral || entry.male;
+          return entry.male;
+        }
+        return entry;
+      }
+
+      function getGenderLabel(gender, lang) {
+        const dict = I18N[lang] || I18N.en;
+        if (gender === 'male') return dict.genderMale;
+        if (gender === 'female') return dict.genderFemale;
+        return dict.genderNeutral;
+      }
+
+      function getItemSignature(countryCode, gender, givenEn, familyEn) {
+        return `${countryCode}|${gender}|${givenEn}|${familyEn}`;
+      }
+
+      function getSavedKey(item) {
+        return `${item.countryCode}|${item.gender}|${item.given.native}|${item.middle ? item.middle.native : ''}|${item.family.native}`;
+      }
+
+      /* =========================================================================
+       * 8. GENERATION ENGINE (Balanced Equal Distribution + Unique-First Fallback)
+       * ========================================================================= */
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function pickMiddleRate(country) {
+        const mode = state.settings.middleMode;
+        if (mode === 'off') return 0;
+        if (mode === 'global') return 0.15;
+        if (mode === 'custom') return Math.max(0, Math.min(50, Number(state.settings.middleCustomRate) || 0)) / 100;
+        return Number(country.middleNameRate) || 0;
+      }
+
+      function pickMiddleName(country, gender, firstGivenEn) {
+        if (Math.random() >= pickMiddleRate(country)) return null;
+        const poolKey = gender === 'male' ? 'm' : (gender === 'female' ? 'f' : 'n');
+        let candidates = (country[poolKey] || []).filter(g => g.en !== firstGivenEn);
+        if (!candidates.length) candidates = (country.n || []).filter(g => g.en !== firstGivenEn);
+        if (!candidates.length) return null;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function buildCountryCandidates(country) {
+        const gInit = state.givenInitial;
+        const fInit = state.familyInitial;
+        const genders = state.gender === 'any' ? ['male', 'female', 'neutral'] : [state.gender];
+        const validPairs = [];
+
+        for (const gender of genders) {
+          const poolKey = gender === 'male' ? 'm' : (gender === 'female' ? 'f' : 'n');
+          const givenPool = (country[poolKey] || []).filter(g => !gInit || toBaseInitial(g.en) === gInit);
+          if (!givenPool.length) continue;
+
+          const familyPool = (country.s || [])
+            .map(s => resolveSurname(s, gender))
+            .filter(s => !fInit || toBaseInitial(s.en) === fInit);
+          if (!familyPool.length) continue;
+
+          for (const g of givenPool) {
+            for (const f of familyPool) {
+              validPairs.push({ countryCode: country.code, gender, given: g, family: f });
+            }
+          }
+        }
+        return validPairs;
+      }
+
+      function generateNames(isInitial = false) {
+        const lockedMap = new Map();
+        const lockedRows = [];
+        state.results.forEach((row, idx) => {
+          if (row.locked) {
+            lockedMap.set(idx, row);
+            lockedRows.push(row);
+          }
+        });
+
+        const selectedCodes = Array.from(state.selectedCountries).filter(c => COUNTRY_MAP[c]);
+        const targetCount = state.targetCount;
+        const warnings = [];
+
+        if (selectedCodes.length === 0) {
+          state.results = lockedRows;
+          state.warnings = [];
+          renderResults();
+          return;
+        }
+
+        const needed = targetCount - lockedRows.length;
+        if (needed <= 0) {
+          state.results = lockedRows;
+          if (lockedRows.length > targetCount) {
+            warnings.push({ type: 'info', text: t('warnLockedOverflow', lockedRows.length, targetCount) });
+          }
+          state.warnings = warnings;
+          renderResults();
+          return;
+        }
+
+        // Track locked signatures and name usage counts
+        const usedSignatures = new Set();
+        const givenCount = new Map();
+        const familyCount = new Map();
+        for (const row of lockedRows) {
+          usedSignatures.add(getItemSignature(row.countryCode, row.gender, row.given.en, row.family.en));
+          givenCount.set(`${row.countryCode}:${row.given.en}`, (givenCount.get(`${row.countryCode}:${row.given.en}`) || 0) + 1);
+          familyCount.set(`${row.countryCode}:${row.family.en}`, (familyCount.get(`${row.countryCode}:${row.family.en}`) || 0) + 1);
+        }
+
+        // Build per-country candidate pools
+        const skippedCountries = [];
+        const countryPools = new Map();
+        for (const code of shuffle(selectedCodes)) {
+          const country = COUNTRY_MAP[code];
+          const pairs = buildCountryCandidates(country);
+          if (pairs.length === 0) {
+            skippedCountries.push(country.name[getLang()]);
+          } else {
+            // Partition unused pairs
+            const unused = pairs.filter(p => !usedSignatures.has(getItemSignature(p.countryCode, p.gender, p.given.en, p.family.en)));
+            countryPools.set(code, { all: shuffle(pairs), unused: shuffle(unused) });
+          }
+        }
+
+        if (skippedCountries.length > 0) {
+          warnings.push({ type: 'warning', text: t('warnSkippedCountries', skippedCountries.join(getLang() === 'ja' ? '、' : ', ')) });
+        }
+
+        const viableCodes = Array.from(countryPools.keys());
+        if (viableCodes.length === 0) {
+          state.results = lockedRows;
+          state.warnings = warnings;
+          renderResults();
+          return;
+        }
+
+        // Helper to pick best pair from a list minimizing given/family reuse
+        function pickBestPair(list) {
+          if (!list.length) return null;
+          let bestIdx = 0;
+          let bestScore = Infinity;
+          // Sample up to 24 shuffled candidates for variety + speed
+          const limit = Math.min(list.length, 24);
+          for (let i = 0; i < limit; i++) {
+            const p = list[i];
+            const gUse = givenCount.get(`${p.countryCode}:${p.given.en}`) || 0;
+            const fUse = familyCount.get(`${p.countryCode}:${p.family.en}`) || 0;
+            // Mild natural gender weighting when gender === 'any'
+            let genderPenalty = 0;
+            if (state.gender === 'any' && p.gender === 'neutral') genderPenalty = Math.random() < 0.68 ? 1.5 : 0;
+            const score = (gUse * 2 + fUse * 2) + genderPenalty + Math.random() * 0.4;
+            if (score < bestScore) {
+              bestScore = score;
+              bestIdx = i;
+            }
+          }
+          const [chosen] = list.splice(bestIdx, 1);
+          return chosen;
+        }
+
+        // Stratified equal allocation (選択した国から均等排出)
+        const quota = new Map();
+        const shuffledViable = shuffle(viableCodes);
+        for (let i = 0; i < needed; i++) {
+          const c = shuffledViable[i % shuffledViable.length];
+          quota.set(c, (quota.get(c) || 0) + 1);
+        }
+
+        const generated = [];
+        let shortfall = 0;
+
+        // Pass 1: Strictly unique pairs per country quota
+        const remainingForCountry = new Map(quota);
+        for (const code of shuffledViable) {
+          const q = remainingForCountry.get(code) || 0;
+          const pool = countryPools.get(code);
+          for (let i = 0; i < q; i++) {
+            const chosen = pickBestPair(pool.unused);
+            if (!chosen) {
+              shortfall++;
+            } else {
+              generated.push(chosen);
+              usedSignatures.add(getItemSignature(chosen.countryCode, chosen.gender, chosen.given.en, chosen.family.en));
+              givenCount.set(`${chosen.countryCode}:${chosen.given.en}`, (givenCount.get(`${chosen.countryCode}:${chosen.given.en}`) || 0) + 1);
+              familyCount.set(`${chosen.countryCode}:${chosen.family.en}`, (familyCount.get(`${chosen.countryCode}:${chosen.family.en}`) || 0) + 1);
+            }
+          }
+        }
+
+        // Pass 2: Redistribute shortfall to other viable countries with unused unique pairs
+        while (shortfall > 0) {
+          const withUnused = viableCodes.filter(c => countryPools.get(c).unused.length > 0);
+          if (!withUnused.length) break;
+          const pickCode = withUnused[Math.floor(Math.random() * withUnused.length)];
+          const chosen = pickBestPair(countryPools.get(pickCode).unused);
+          if (chosen) {
+            generated.push(chosen);
+            usedSignatures.add(getItemSignature(chosen.countryCode, chosen.gender, chosen.given.en, chosen.family.en));
+            givenCount.set(`${chosen.countryCode}:${chosen.given.en}`, (givenCount.get(`${chosen.countryCode}:${chosen.given.en}`) || 0) + 1);
+            familyCount.set(`${chosen.countryCode}:${chosen.family.en}`, (familyCount.get(`${chosen.countryCode}:${chosen.family.en}`) || 0) + 1);
+            shortfall--;
+          }
+        }
+
+        // Pass 3: Duplicate fallback ONLY if total unique combinations < needed
+        const uniqueFilled = generated.length;
+        let dupCount = 0;
+        if (shortfall > 0) {
+          // Build a round-robin deck across all viable pairs
+          const deckAll = [];
+          for (const code of viableCodes) {
+            deckAll.push(...countryPools.get(code).all);
+          }
+          let deck = shuffle(deckAll);
+          while (shortfall > 0 && deckAll.length > 0) {
+            if (!deck.length) deck = shuffle(deckAll);
+            const p = deck.pop();
+            generated.push({ ...p });
+            dupCount++;
+            shortfall--;
+          }
+          if (dupCount > 0) {
+            warnings.push({
+              type: 'warning',
+              text: t('warnDuplicates', uniqueFilled + lockedRows.length, dupCount)
+            });
+          }
+        }
+
+        // Shuffle generated items so country order feels naturally mixed
+        const finalNew = shuffle(generated).map((p, i) => {
+          const country = COUNTRY_MAP[p.countryCode];
+          const middle = pickMiddleName(country, p.gender, p.given.en);
+          return {
+            id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
+            countryCode: p.countryCode,
+            gender: p.gender,
+            given: p.given,
+            middle,
+            family: p.family,
+            locked: false
+          };
+        });
+
+        // Merge back with locked rows preserving locked indices
+        const merged = [];
+        let newIdx = 0;
+        for (let i = 0; i < Math.max(targetCount, state.results.length); i++) {
+          if (lockedMap.has(i)) {
+            merged.push(lockedMap.get(i));
+          } else if (newIdx < finalNew.length) {
+            merged.push(finalNew[newIdx++]);
+          }
+        }
+        while (newIdx < finalNew.length) merged.push(finalNew[newIdx++]);
+
+        state.results = merged;
+        state.warnings = warnings;
+        renderResults();
+
+        if (!isInitial) {
+          showToast(t('toastRegenerated', lockedRows.length, finalNew.length));
+        }
+      }
+
+      /* =========================================================================
+       * 9. CLIPBOARD & DOWNLOAD HELPERS
+       * ========================================================================= */
+      async function copyText(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {
+          // Fall through to execCommand
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      function escapeCSV(val) {
+        const s = String(val ?? '');
+        if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      }
+
+      function formatItemsForExport(items, mode) {
+        const lang = getLang();
+        if (mode === 'csv' || mode === 'tsv') {
+          const sep = mode === 'csv' ? ',' : '\t';
+          const enc = mode === 'csv' ? escapeCSV : (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
+          const header = ['Native', 'Localized', 'Country', 'Gender', 'MiddleName'].join(sep);
+          const rows = items.map(it => {
+            const fmt = formatNameParts(it, lang);
+            const cName = COUNTRY_MAP[it.countryCode]?.name[lang] || it.countryCode;
+            return [fmt.nativeFull, fmt.localizedFull, cName, getGenderLabel(it.gender, lang), it.middle ? it.middle.native : ''].map(enc).join(sep);
+          });
+          return [header, ...rows].join('\n');
+        }
+        if (mode === 'native') {
+          return items.map(it => formatNameParts(it, lang).nativeFull).join('\n');
+        }
+        if (mode === 'localized') {
+          return items.map(it => formatNameParts(it, lang).localizedFull).join('\n');
+        }
+        return items.map(it => formatNameParts(it, lang).displayFull).join('\n');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function showToast(msg, type = 'default') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colorCls = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900';
+        el.className = `pointer-events-auto px-3.5 py-2 rounded-xl text-xs font-medium shadow-lg ${colorCls} animate-in-row flex items-center gap-2`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2200);
+      }
+
+      /* =========================================================================
+       * 10. SAVED NAMES MANAGEMENT
+       * ========================================================================= */
+      function isSaved(item) {
+        const key = getSavedKey(item);
+        return state.saved.some(s => s.key === key);
+      }
+
+      function toggleSaveItem(item) {
+        const key = getSavedKey(item);
+        const idx = state.saved.findIndex(s => s.key === key);
+        if (idx >= 0) {
+          state.saved.splice(idx, 1);
+          showToast(t('toastUnsaved'));
+        } else {
+          state.saved.unshift({
+            key,
+            countryCode: item.countryCode,
+            gender: item.gender,
+            given: item.given,
+            middle: item.middle || null,
+            family: item.family,
+            note: '',
+            savedAt: Date.now()
+          });
+          showToast(t('toastSaved'));
+        }
+        safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+        updateSavedBadge();
+        renderResults();
+        if (state.activeTab === 'saved') renderSaved();
+      }
+
+      function saveBatch(items) {
+        let added = 0;
+        for (const item of items) {
+          const key = getSavedKey(item);
+          if (!state.saved.some(s => s.key === key)) {
+            state.saved.unshift({
+              key,
+              countryCode: item.countryCode,
+              gender: item.gender,
+              given: item.given,
+              middle: item.middle || null,
+              family: item.family,
+              note: '',
+              savedAt: Date.now()
+            });
+            added++;
+          }
+        }
+        if (added > 0) {
+          safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+          updateSavedBadge();
+          renderResults();
+        }
+        showToast(t('toastSavedBatch', added));
+      }
+
+      function updateSavedBadge() {
+        document.getElementById('saved-count-badge').textContent = String(state.saved.length);
+      }
+
+      /* =========================================================================
+       * 11. THEME & UI TRANSLATION
+       * ========================================================================= */
+      function applyTheme() {
+        const theme = state.settings.theme;
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+
+        document.querySelectorAll('.theme-option-btn').forEach(btn => {
+          const active = btn.dataset.setTheme === theme;
+          btn.className = active
+            ? 'theme-option-btn py-2 px-3 rounded-xl border font-semibold transition-all border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+            : 'theme-option-btn py-2 px-3 rounded-xl border font-medium transition-all border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+        });
+      }
+
+      function applyLanguageUI() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+        document.getElementById('app-title').textContent = t('appTitle');
+        document.getElementById('app-subtitle').textContent = t('appSubtitle');
+        document.getElementById('input-country-search').placeholder = t('searchCountries');
+        document.getElementById('saved-search').placeholder = t('searchSavedPlaceholder');
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          const val = t(key);
+          if (typeof val === 'string') el.textContent = val;
+        });
+
+        // Update initials dropdowns' first option
+        ['select-given-initial', 'select-family-initial'].forEach(id => {
+          const sel = document.getElementById(id);
+          if (sel && sel.options.length > 0) sel.options[0].textContent = t('anyOption');
+        });
+
+        // Settings language button highlight
+        document.querySelectorAll('.lang-option-btn').forEach(btn => {
+          const active = btn.dataset.setLang === lang;
+          btn.className = active
+            ? 'lang-option-btn py-2 px-3 rounded-xl border font-semibold transition-all border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+            : 'lang-option-btn py-2 px-3 rounded-xl border font-medium transition-all border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+        });
+
+        const sysLang = (navigator.languages?.[0] || navigator.language || 'en');
+        document.getElementById('lang-status-hint').textContent = state.settings.lang
+          ? t('langManualHint', lang)
+          : t('langAutoHint', sysLang, lang);
+
+        renderPresets();
+        renderRegionTree();
+        renderResults();
+        renderSaved();
+      }
+
+      /* =========================================================================
+       * 12. RENDERING: CONTROLS, PRESETS, TREE
+       * ========================================================================= */
+      function populateInitialSelects() {
+        const letters = ['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+        ['select-given-initial', 'select-family-initial'].forEach(id => {
+          const sel = document.getElementById(id);
+          sel.innerHTML = '';
+          letters.forEach(l => {
+            const opt = document.createElement('option');
+            opt.value = l;
+            opt.textContent = l || t('anyOption');
+            sel.appendChild(opt);
+          });
+        });
+      }
+
+      function renderPresets() {
+        const lang = getLang();
+        const container = document.getElementById('preset-chips');
+        container.innerHTML = '';
+        const selectedArr = Array.from(state.selectedCountries).sort().join(',');
+
+        PRESETS.forEach(preset => {
+          const codes = preset.codes().slice().sort();
+          const isActive = codes.join(',') === selectedArr && codes.length > 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white shadow-sm transition-all'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300 transition-all';
+          btn.textContent = preset[lang];
+          btn.addEventListener('click', () => {
+            state.selectedCountries = new Set(preset.codes());
+            renderPresets();
+            renderRegionTree();
+            updateSelectedBadge();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function updateSelectedBadge() {
+        document.getElementById('selected-countries-badge').textContent = t('selectedCount', state.selectedCountries.size);
+      }
+
+      function renderRegionTree() {
+        const lang = getLang();
+        const query = state.countrySearch.trim().toLowerCase();
+        const container = document.getElementById('region-tree');
+        container.innerHTML = '';
+        updateSelectedBadge();
+
+        Object.entries(CONTINENTS).forEach(([contKey, contMeta]) => {
+          const subKeys = Object.keys(SUBREGIONS).filter(sk => SUBREGIONS[sk].continent === contKey);
+          const matchingSubBlocks = [];
+
+          subKeys.forEach(sk => {
+            const subCountries = COUNTRIES.filter(c => {
+              if (c.subregion !== sk) return false;
+              if (!query) return true;
+              return c.name.en.toLowerCase().includes(query) ||
+                     c.name.ja.toLowerCase().includes(query) ||
+                     SUBREGIONS[sk].en.toLowerCase().includes(query) ||
+                     SUBREGIONS[sk].ja.toLowerCase().includes(query);
+            });
+            if (subCountries.length > 0) matchingSubBlocks.push({ sk, countries: subCountries });
+          });
+
+          if (matchingSubBlocks.length === 0) return;
+
+          const contWrap = document.createElement('div');
+          contWrap.className = 'rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden bg-slate-50/50 dark:bg-slate-900/40';
+
+          const isExpanded = Boolean(query) || state.expandedContinents.has(contKey);
+          const header = document.createElement('button');
+          header.type = 'button';
+          header.className = 'w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors';
+          header.innerHTML = `
+            <span>${contMeta[lang]}</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          `;
+          header.addEventListener('click', () => {
+            if (state.expandedContinents.has(contKey)) state.expandedContinents.delete(contKey);
+            else state.expandedContinents.add(contKey);
+            renderRegionTree();
+          });
+          contWrap.appendChild(header);
+
+          if (isExpanded) {
+            const body = document.createElement('div');
+            body.className = 'px-2.5 pb-2.5 space-y-2 border-t border-slate-200/60 dark:border-slate-800/60 pt-2';
+
+            matchingSubBlocks.forEach(({ sk, countries }) => {
+              const allInSub = COUNTRIES.filter(c => c.subregion === sk);
+              const selCount = allInSub.filter(c => state.selectedCountries.has(c.code)).length;
+              const allSelected = selCount === allInSub.length;
+              const someSelected = selCount > 0 && selCount < allInSub.length;
+
+              const subHeader = document.createElement('label');
+              subHeader.className = 'flex items-center justify-between gap-2 px-1.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800/70 cursor-pointer';
+              const subCb = document.createElement('input');
+              subCb.type = 'checkbox';
+              subCb.checked = allSelected;
+              subCb.indeterminate = someSelected;
+              subCb.className = 'rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer';
+              subCb.addEventListener('change', () => {
+                if (subCb.checked) allInSub.forEach(c => state.selectedCountries.add(c.code));
+                else allInSub.forEach(c => state.selectedCountries.delete(c.code));
+                renderPresets();
+                renderRegionTree();
+              });
+
+              const left = document.createElement('span');
+              left.className = 'flex items-center gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300';
+              left.appendChild(subCb);
+              left.appendChild(document.createTextNode(SUBREGIONS[sk][lang]));
+
+              const countTag = document.createElement('span');
+              countTag.className = 'text-[10px] font-mono text-slate-400';
+              countTag.textContent = `${selCount}/${allInSub.length}`;
+
+              subHeader.appendChild(left);
+              subHeader.appendChild(countTag);
+              body.appendChild(subHeader);
+
+              const grid = document.createElement('div');
+              grid.className = 'grid grid-cols-2 gap-1 pl-4';
+              countries.forEach(c => {
+                const lbl = document.createElement('label');
+                lbl.className = 'flex items-center gap-1.5 px-1.5 py-1 rounded-md text-[11px] hover:bg-white dark:hover:bg-slate-800 cursor-pointer truncate';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = state.selectedCountries.has(c.code);
+                cb.className = 'rounded border-slate-300 dark:border-slate-600 accent-indigo-600 cursor-pointer shrink-0';
+                cb.addEventListener('change', () => {
+                  if (cb.checked) state.selectedCountries.add(c.code);
+                  else state.selectedCountries.delete(c.code);
+                  renderPresets();
+                  renderRegionTree();
+                });
+                const txt = document.createElement('span');
+                txt.className = 'truncate text-slate-700 dark:text-slate-300';
+                txt.textContent = `${c.flag} ${c.name[lang]}`;
+                lbl.appendChild(cb);
+                lbl.appendChild(txt);
+                grid.appendChild(lbl);
+              });
+              body.appendChild(grid);
+            });
+            contWrap.appendChild(body);
+          }
+          container.appendChild(contWrap);
+        });
+      }
+
+      /* =========================================================================
+       * 13. RENDERING: RESULTS STAGE (Table / Cards)
+       * ========================================================================= */
+      function getGenderBadgeHtml(gender, lang) {
+        const label = getGenderLabel(gender, lang);
+        if (gender === 'male') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">♂ ${label}</span>`;
+        }
+        if (gender === 'female') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30">♀ ${label}</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 border border-violet-200/70 dark:border-violet-500/30">⚧ ${label}</span>`;
+      }
+
+      function renderResults() {
+        const lang = getLang();
+        const showCountryCol = state.selectedCountries.size >= 2;
+        const showGenderCol = state.gender === 'any';
+        const lockedCount = state.results.filter(r => r.locked).length;
+
+        // Summary pills
+        const summary = document.getElementById('results-summary');
+        summary.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold text-slate-800 dark:text-slate-100">${t('summaryNames', state.results.length)}</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">${t('summaryCountries', state.selectedCountries.size)}</span>
+          ${lockedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold border border-indigo-200/70 dark:border-indigo-500/30">🔒 ${t('summaryLocked', lockedCount)}</span>` : ''}
+        `;
+
+        // View toggle styling
+        const btnT = document.getElementById('btn-view-table');
+        const btnC = document.getElementById('btn-view-cards');
+        const act = 'p-1.5 rounded-md transition-all bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300';
+        const inact = 'p-1.5 rounded-md transition-all text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200';
+        btnT.className = state.viewMode === 'table' ? act : inact;
+        btnC.className = state.viewMode === 'cards' ? act : inact;
+
+        // Banners
+        const bannersEl = document.getElementById('banners-container');
+        if (state.warnings.length > 0) {
+          bannersEl.classList.remove('hidden');
+          bannersEl.innerHTML = state.warnings.map(w => `
+            <div class="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <span>${w.text}</span>
+            </div>
+          `).join('');
+        } else {
+          bannersEl.classList.add('hidden');
+          bannersEl.innerHTML = '';
+        }
+
+        const container = document.getElementById('results-container');
+        if (state.results.length === 0) {
+          const msg = state.selectedCountries.size === 0 ? t('emptyNoCountries') : t('emptyNoMatches');
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center bg-white/50 dark:bg-slate-900/40">
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-300">${msg}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.viewMode === 'table') {
+          const wrap = document.createElement('div');
+          wrap.className = 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto';
+          const table = document.createElement('table');
+          table.className = 'w-full text-left border-collapse';
+          table.innerHTML = `
+            <thead>
+              <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-800/40">
+                <th class="py-2.5 pl-4 pr-2 w-20">#</th>
+                <th class="py-2.5 px-3">${t('colName')}</th>
+                ${showCountryCol ? `<th class="py-2.5 px-3">${t('colCountry')}</th>` : ''}
+                ${showGenderCol ? `<th class="py-2.5 px-3">${t('colGender')}</th>` : ''}
+                <th class="py-2.5 pl-3 pr-4 text-right w-28">${t('colActions')}</th>
+              </tr>
+            </thead>
+          `;
+          const tbody = document.createElement('tbody');
+          tbody.className = 'divide-y divide-slate-100 dark:divide-slate-800/80';
+
+          state.results.forEach((item, idx) => {
+            const country = COUNTRY_MAP[item.countryCode];
+            const fmt = formatNameParts(item, lang);
+            const saved = isSaved(item);
+
+            const tr = document.createElement('tr');
+            tr.className = item.locked
+              ? 'bg-indigo-50/60 dark:bg-indigo-500/10 border-l-2 border-l-indigo-500 transition-colors'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors';
+
+            tr.innerHTML = `
+              <td class="py-3 pl-4 pr-2 whitespace-nowrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-mono text-slate-400 w-5 text-right">${idx + 1}</span>
+                  <button type="button" data-action="lock" class="p-1.5 rounded-lg transition-colors ${item.locked ? 'text-indigo-600 bg-indigo-100/80 dark:text-indigo-300 dark:bg-indigo-500/25' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800'}" title="${item.locked ? t('unlockTooltip') : t('lockTooltip')}">
+                    ${item.locked
+                      ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-9-2a3 3 0 0 1 6 0v2H9V6Z"/></svg>'
+                      : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'}
+                  </button>
+                </div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span class="text-sm font-semibold text-slate-900 dark:text-white tracking-tight">${fmt.nativeFull}</span>
+                  ${fmt.showParen ? `<span class="text-xs text-slate-500 dark:text-slate-400">(${fmt.localizedFull})</span>` : ''}
+                </div>
+              </td>
+              ${showCountryCol ? `
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70">
+                  <span>${country.flag}</span><span>${country.name[lang]}</span>
+                </span>
+              </td>` : ''}
+              ${showGenderCol ? `
+              <td class="py-3 px-3 whitespace-nowrap">${getGenderBadgeHtml(item.gender, lang)}</td>` : ''}
+              <td class="py-3 pl-3 pr-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-action="save" class="p-1.5 rounded-lg transition-colors ${saved ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/15' : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-500/10'}" title="${saved ? t('unsaveTooltip') : t('saveTooltip')}">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </button>
+                  <button type="button" data-action="copy" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/15 transition-colors" title="${t('copyTooltip')}">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </td>
+            `;
+            bindRowActions(tr, item);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          container.innerHTML = '';
+          container.appendChild(wrap);
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3';
+          state.results.forEach((item, idx) => {
+            const country = COUNTRY_MAP[item.countryCode];
+            const fmt = formatNameParts(item, lang);
+            const saved = isSaved(item);
+            const card = document.createElement('div');
+            card.className = item.locked
+              ? 'rounded-2xl border border-indigo-400 dark:border-indigo-500/60 bg-indigo-50/50 dark:bg-indigo-500/10 p-4 shadow-sm flex flex-col gap-3'
+              : 'rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col gap-3';
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-mono text-slate-400 mb-0.5">#${idx + 1}</div>
+                  <div class="text-base font-semibold text-slate-900 dark:text-white leading-snug break-words">${fmt.nativeFull}</div>
+                  ${fmt.showParen ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">(${fmt.localizedFull})</div>` : ''}
+                </div>
+                <button type="button" data-action="lock" class="p-1.5 rounded-lg shrink-0 transition-colors ${item.locked ? 'text-indigo-600 bg-indigo-100/80 dark:text-indigo-300 dark:bg-indigo-500/25' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="${item.locked ? t('unlockTooltip') : t('lockTooltip')}">
+                  ${item.locked
+                    ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-9-2a3 3 0 0 1 6 0v2H9V6Z"/></svg>'
+                    : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'}
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${showCountryCol ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">${country.flag} ${country.name[lang]}</span>` : ''}
+                  ${showGenderCol ? getGenderBadgeHtml(item.gender, lang) : ''}
+                </div>
+                <div class="inline-flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="save" class="p-1.5 rounded-lg transition-colors ${saved ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/15' : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-500/10'}">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </button>
+                  <button type="button" data-action="copy" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/15 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+            bindRowActions(card, item);
+            grid.appendChild(card);
+          });
+          container.innerHTML = '';
+          container.appendChild(grid);
+        }
+      }
+
+      function bindRowActions(el, item) {
+        el.querySelector('[data-action="lock"]').addEventListener('click', () => {
+          item.locked = !item.locked;
+          renderResults();
+        });
+        el.querySelector('[data-action="save"]').addEventListener('click', () => {
+          toggleSaveItem(item);
+        });
+        const copyBtn = el.querySelector('[data-action="copy"]');
+        copyBtn.addEventListener('click', async () => {
+          const lang = getLang();
+          const fmt = formatNameParts(item, lang);
+          const mode = state.settings.copyFormat || 'display';
+          const text = mode === 'native' ? fmt.nativeFull : (mode === 'localized' ? fmt.localizedFull : fmt.displayFull);
+          const ok = await copyText(text);
+          if (ok) {
+            const orig = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+            showToast(t('toastCopied'));
+            setTimeout(() => { copyBtn.innerHTML = orig; }, 900);
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 14. RENDERING: SAVED NAMES VIEW
+       * ========================================================================= */
+      function getFilteredSaved() {
+        const q = state.savedSearch.trim().toLowerCase();
+        const lang = getLang();
+        return state.saved.filter(it => {
+          if (state.savedCountryFilter && it.countryCode !== state.savedCountryFilter) return false;
+          if (state.savedGenderFilter && it.gender !== state.savedGenderFilter) return false;
+          if (!q) return true;
+          const fmt = formatNameParts(it, lang);
+          return fmt.nativeFull.toLowerCase().includes(q) ||
+                 fmt.localizedFull.toLowerCase().includes(q) ||
+                 (it.note || '').toLowerCase().includes(q);
+        });
+      }
+
+      function renderSaved() {
+        const lang = getLang();
+        // Populate saved country filter dropdown
+        const cSel = document.getElementById('saved-filter-country');
+        const usedCodes = Array.from(new Set(state.saved.map(s => s.countryCode))).filter(c => COUNTRY_MAP[c]);
+        cSel.innerHTML = `<option value="">${t('allCountries')}</option>` + usedCodes.map(code => {
+          const c = COUNTRY_MAP[code];
+          return `<option value="${code}" ${state.savedCountryFilter === code ? 'selected' : ''}>${c.flag} ${c.name[lang]}</option>`;
+        }).join('');
+
+        const gSel = document.getElementById('saved-filter-gender');
+        gSel.innerHTML = `
+          <option value="">${t('allGenders')}</option>
+          <option value="male" ${state.savedGenderFilter === 'male' ? 'selected' : ''}>${t('genderMale')}</option>
+          <option value="female" ${state.savedGenderFilter === 'female' ? 'selected' : ''}>${t('genderFemale')}</option>
+          <option value="neutral" ${state.savedGenderFilter === 'neutral' ? 'selected' : ''}>${t('genderNeutral')}</option>
+        `;
+
+        const items = getFilteredSaved();
+        const container = document.getElementById('saved-list-container');
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center bg-white/50 dark:bg-slate-900/40">
+              <p class="text-sm font-medium text-slate-500 dark:text-slate-400">${t('emptySaved')}</p>
+            </div>
+          `;
+          return;
+        }
+
+        const list = document.createElement('div');
+        list.className = 'space-y-2.5';
+        items.forEach(item => {
+          const country = COUNTRY_MAP[item.countryCode] || { flag: '🌐', name: { en: item.countryCode, ja: item.countryCode } };
+          const fmt = formatNameParts(item, lang);
+          const card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3';
+          card.innerHTML = `
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <span class="text-sm font-semibold text-slate-900 dark:text-white">${fmt.nativeFull}</span>
+                ${fmt.showParen ? `<span class="text-xs text-slate-500 dark:text-slate-400">(${fmt.localizedFull})</span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">${country.flag} ${country.name[lang]}</span>
+                ${getGenderBadgeHtml(item.gender, lang)}
+              </div>
+            </div>
+            <div class="flex-1 max-w-sm">
+              <input type="text" data-role="note" value="${String(item.note || '').replace(/"/g, '&quot;')}" placeholder="${t('notePlaceholder')}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+            </div>
+            <div class="flex items-center gap-1 shrink-0 justify-end">
+              <button type="button" data-action="copy" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/15 transition-colors" title="${t('copyTooltip')}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button type="button" data-action="remove" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/15 transition-colors" title="${t('removeTooltip')}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+          card.querySelector('[data-role="note"]').addEventListener('change', (e) => {
+            item.note = e.target.value;
+            safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+          });
+          card.querySelector('[data-action="copy"]').addEventListener('click', async () => {
+            const ok = await copyText(fmt.displayFull);
+            if (ok) showToast(t('toastCopied'));
+          });
+          card.querySelector('[data-action="remove"]').addEventListener('click', () => {
+            state.saved = state.saved.filter(s => s.key !== item.key);
+            safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+            updateSavedBadge();
+            renderSaved();
+            renderResults();
+            showToast(t('toastUnsaved'));
+          });
+          list.appendChild(card);
+        });
+        container.innerHTML = '';
+        container.appendChild(list);
+      }
+
+      /* =========================================================================
+       * 15. EVENT WIRING
+       * ========================================================================= */
+      function setTab(tab) {
+        state.activeTab = tab;
+        const gView = document.getElementById('view-generator');
+        const sView = document.getElementById('view-saved');
+        const tGen = document.getElementById('tab-generator');
+        const tSav = document.getElementById('tab-saved');
+
+        const activeCls = 'px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+        const inactiveCls = 'px-3.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white';
+
+        if (tab === 'generator') {
+          gView.classList.remove('hidden');
+          sView.classList.add('hidden');
+          tGen.className = activeCls;
+          tSav.className = inactiveCls;
+        } else {
+          gView.classList.add('hidden');
+          sView.classList.remove('hidden');
+          tGen.className = inactiveCls;
+          tSav.className = activeCls;
+          renderSaved();
+        }
+      }
+
+      function syncCount(val) {
+        const clamped = Math.max(10, Math.min(30, Math.round(Number(val) || 10)));
+        state.targetCount = clamped;
+        document.getElementById('input-count-range').value = String(clamped);
+        document.getElementById('input-count-num').value = String(clamped);
+        document.querySelectorAll('.quick-count-btn').forEach(btn => {
+          const active = Number(btn.dataset.quickCount) === clamped;
+          btn.className = active
+            ? 'quick-count-btn px-1.5 py-0.5 rounded text-[10px] font-semibold border border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 transition-colors'
+            : 'quick-count-btn px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors';
+        });
+      }
+
+      function syncGenderButtons() {
+        document.querySelectorAll('.gender-btn').forEach(btn => {
+          const active = btn.dataset.gender === state.gender;
+          btn.className = active
+            ? 'gender-btn py-1.5 px-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-sm'
+            : 'gender-btn py-1.5 px-1 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+      }
+
+      function initEvents() {
+        // Tabs
+        document.getElementById('tab-generator').addEventListener('click', () => setTab('generator'));
+        document.getElementById('tab-saved').addEventListener('click', () => setTab('saved'));
+
+        // Generate
+        document.getElementById('btn-generate').addEventListener('click', () => generateNames(false));
+
+        // Count
+        document.getElementById('input-count-range').addEventListener('input', e => syncCount(e.target.value));
+        document.getElementById('input-count-num').addEventListener('change', e => syncCount(e.target.value));
+        document.getElementById('btn-count-dec').addEventListener('click', () => syncCount(state.targetCount - 1));
+        document.getElementById('btn-count-inc').addEventListener('click', () => syncCount(state.targetCount + 1));
+        document.querySelectorAll('.quick-count-btn').forEach(btn => btn.addEventListener('click', () => syncCount(btn.dataset.quickCount)));
+
+        // Gender
+        document.querySelectorAll('.gender-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.gender = btn.dataset.gender;
+            syncGenderButtons();
+          });
+        });
+
+        // Initials
+        const updateInitialsClear = () => {
+          document.getElementById('btn-clear-initials').classList.toggle('hidden', !state.givenInitial && !state.familyInitial);
+        };
+        document.getElementById('select-given-initial').addEventListener('change', e => {
+          state.givenInitial = e.target.value;
+          updateInitialsClear();
+        });
+        document.getElementById('select-family-initial').addEventListener('change', e => {
+          state.familyInitial = e.target.value;
+          updateInitialsClear();
+        });
+        document.getElementById('btn-clear-initials').addEventListener('click', () => {
+          state.givenInitial = '';
+          state.familyInitial = '';
+          document.getElementById('select-given-initial').value = '';
+          document.getElementById('select-family-initial').value = '';
+          updateInitialsClear();
+        });
+
+        // Countries controls
+        document.getElementById('input-country-search').addEventListener('input', e => {
+          state.countrySearch = e.target.value;
+          renderRegionTree();
+        });
+        document.getElementById('btn-select-all').addEventListener('click', () => {
+          state.selectedCountries = new Set(COUNTRIES.map(c => c.code));
+          renderPresets();
+          renderRegionTree();
+        });
+        document.getElementById('btn-clear-countries').addEventListener('click', () => {
+          state.selectedCountries.clear();
+          renderPresets();
+          renderRegionTree();
+        });
+
+        // Results Toolbar
+        document.getElementById('btn-view-table').addEventListener('click', () => { state.viewMode = 'table'; renderResults(); });
+        document.getElementById('btn-view-cards').addEventListener('click', () => { state.viewMode = 'cards'; renderResults(); });
+        document.getElementById('btn-lock-all').addEventListener('click', () => { state.results.forEach(r => r.locked = true); renderResults(); });
+        document.getElementById('btn-unlock-all').addEventListener('click', () => { state.results.forEach(r => r.locked = false); renderResults(); });
+        document.getElementById('btn-save-locked').addEventListener('click', () => {
+          const locked = state.results.filter(r => r.locked);
+          if (!locked.length) return showToast(t('toastCopyEmpty'));
+          saveBatch(locked);
+        });
+        document.getElementById('btn-save-all').addEventListener('click', () => {
+          if (!state.results.length) return showToast(t('toastCopyEmpty'));
+          saveBatch(state.results);
+        });
+
+        // Copy dropdown
+        const copyMenu = document.getElementById('copy-dropdown');
+        document.getElementById('btn-copy-menu').addEventListener('click', e => {
+          e.stopPropagation();
+          copyMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => copyMenu.classList.add('hidden'));
+        copyMenu.querySelectorAll('[data-copy-mode]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const mode = btn.dataset.copyMode;
+            const list = mode === 'locked' ? state.results.filter(r => r.locked) : state.results;
+            if (!list.length) return showToast(t('toastCopyEmpty'));
+            const ok = await copyText(formatItemsForExport(list, mode === 'locked' ? 'display' : mode));
+            if (ok) showToast(t('toastCopied'));
+          });
+        });
+
+        // Saved view controls
+        document.getElementById('saved-search').addEventListener('input', e => { state.savedSearch = e.target.value; renderSaved(); });
+        document.getElementById('saved-filter-country').addEventListener('change', e => { state.savedCountryFilter = e.target.value; renderSaved(); });
+        document.getElementById('saved-filter-gender').addEventListener('change', e => { state.savedGenderFilter = e.target.value; renderSaved(); });
+        document.getElementById('btn-saved-copy-display').addEventListener('click', async () => {
+          const list = getFilteredSaved();
+          if (!list.length) return showToast(t('toastCopyEmpty'));
+          const ok = await copyText(formatItemsForExport(list, 'display'));
+          if (ok) showToast(t('toastCopied'));
+        });
+        document.getElementById('btn-saved-export-csv').addEventListener('click', () => {
+          downloadFile('worldname-saved.csv', '\uFEFF' + formatItemsForExport(getFilteredSaved(), 'csv'), 'text/csv;charset=utf-8');
+        });
+        document.getElementById('btn-saved-export-txt').addEventListener('click', () => {
+          downloadFile('worldname-saved.txt', formatItemsForExport(getFilteredSaved(), 'display'), 'text/plain;charset=utf-8');
+        });
+        const exportJSON = () => downloadFile('worldname-saved.json', JSON.stringify(state.saved, null, 2), 'application/json;charset=utf-8');
+        document.getElementById('btn-saved-export-json').addEventListener('click', exportJSON);
+        document.getElementById('btn-settings-export-json').addEventListener('click', exportJSON);
+
+        document.getElementById('input-import-json').addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!Array.isArray(parsed)) throw new Error('Not array');
+              let imported = 0;
+              parsed.forEach(it => {
+                if (it && it.countryCode && it.given && it.family) {
+                  const key = it.key || getSavedKey(it);
+                  if (!state.saved.some(s => s.key === key)) {
+                    state.saved.push({ ...it, key });
+                    imported++;
+                  }
+                }
+              });
+              safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+              updateSavedBadge();
+              renderSaved();
+              renderResults();
+              showToast(t('toastImported', imported));
+            } catch {
+              showToast(t('toastImportError'), 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Clear saved inline confirm
+        const confirmBox = document.getElementById('saved-clear-confirm');
+        document.getElementById('btn-saved-clear-prompt').addEventListener('click', () => {
+          if (state.saved.length) confirmBox.classList.remove('hidden');
+        });
+        document.getElementById('btn-saved-clear-cancel').addEventListener('click', () => confirmBox.classList.add('hidden'));
+        document.getElementById('btn-saved-clear-confirm').addEventListener('click', () => {
+          state.saved = [];
+          safeWriteStorage(STORAGE_KEYS.saved, state.saved);
+          confirmBox.classList.add('hidden');
+          updateSavedBadge();
+          renderSaved();
+          renderResults();
+          showToast(t('toastCleared'));
+        });
+
+        // Theme quick toggle
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          state.settings.theme = isDark ? 'light' : 'dark';
+          safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+          applyTheme();
+        });
+
+        // Settings Modal
+        const modal = document.getElementById('settings-modal');
+        const closeModal = () => modal.classList.add('hidden');
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          document.getElementById('select-middle-mode').value = state.settings.middleMode;
+          document.getElementById('input-middle-rate').value = String(state.settings.middleCustomRate);
+          document.getElementById('middle-rate-display').textContent = `${state.settings.middleCustomRate}%`;
+          document.getElementById('middle-custom-wrap').classList.toggle('hidden', state.settings.middleMode !== 'custom');
+          document.getElementById('select-copy-format').value = state.settings.copyFormat;
+          modal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', closeModal);
+        document.getElementById('btn-done-settings').addEventListener('click', closeModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+        document.querySelectorAll('.lang-option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.lang = btn.dataset.setLang;
+            safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+            applyLanguageUI();
+          });
+        });
+        document.getElementById('btn-lang-system').addEventListener('click', () => {
+          state.settings.lang = null;
+          safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+          applyLanguageUI();
+        });
+        document.querySelectorAll('.theme-option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.theme = btn.dataset.setTheme;
+            safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+            applyTheme();
+          });
+        });
+        document.getElementById('select-middle-mode').addEventListener('change', e => {
+          state.settings.middleMode = e.target.value;
+          document.getElementById('middle-custom-wrap').classList.toggle('hidden', e.target.value !== 'custom');
+          safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+        });
+        document.getElementById('input-middle-rate').addEventListener('input', e => {
+          state.settings.middleCustomRate = Number(e.target.value);
+          document.getElementById('middle-rate-display').textContent = `${state.settings.middleCustomRate}%`;
+          safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+        });
+        document.getElementById('select-copy-format').addEventListener('change', e => {
+          state.settings.copyFormat = e.target.value;
+          safeWriteStorage(STORAGE_KEYS.settings, state.settings);
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', e => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && state.activeTab === 'generator') {
+            e.preventDefault();
+            generateNames(false);
+          } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+          } else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey && state.activeTab === 'generator') {
+            const tag = (document.activeElement?.tagName || '').toLowerCase();
+            if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+              e.preventDefault();
+              generateNames(false);
+            }
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 16. BOOTSTRAP
+       * ========================================================================= */
+      populateInitialSelects();
+      syncCount(state.targetCount);
+      syncGenderButtons();
+      applyTheme();
+      updateSavedBadge();
+      initEvents();
+      setTab('generator');
+      applyLanguageUI();
+      generateNames(true);
+    })();
+  </script>
+</body>
+</html>
